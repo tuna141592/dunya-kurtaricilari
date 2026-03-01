@@ -1,0 +1,1071 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🌍 Dünya Kurtarıcılar</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/phaser/3.60.0/phaser.min.js"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #0a0a1a;
+      color: #fff;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* ── Lobby ─────────────────────────────────────── */
+    #lobby {
+      padding: 20px;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .card {
+      background: #13132a;
+      border: 2px solid #2a2a5a;
+      border-radius: 16px;
+      padding: 32px;
+      max-width: 480px;
+      width: 100%;
+      text-align: center;
+    }
+
+    .role-badge {
+      display: inline-block;
+      padding: 6px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+
+    .guardian .role-badge {
+      background: #1a3a6a;
+      color: #6ab0ff;
+      border: 1px solid #6ab0ff;
+    }
+
+    .hero .role-badge {
+      background: #3a1a1a;
+      color: #ff8c6a;
+      border: 1px solid #ff8c6a;
+    }
+
+    h1 {
+      font-size: 28px;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      color: #888;
+      font-size: 14px;
+      margin-bottom: 28px;
+    }
+
+    .room-box {
+      background: #0a0a1a;
+      border: 2px dashed #2a2a5a;
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+
+    .room-label {
+      font-size: 12px;
+      color: #666;
+      margin-bottom: 8px;
+      letter-spacing: 1px;
+    }
+
+    .room-id {
+      font-size: 36px;
+      font-weight: 900;
+      letter-spacing: 8px;
+      color: #6ab0ff;
+      font-family: monospace;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      background: #0a0a1a;
+      border: 2px solid #2a2a5a;
+      border-radius: 10px;
+      color: #fff;
+      font-size: 28px;
+      font-weight: 900;
+      letter-spacing: 8px;
+      text-align: center;
+      padding: 16px;
+      font-family: monospace;
+      outline: none;
+      transition: border-color 0.2s;
+      text-transform: uppercase;
+    }
+
+    input[type="text"]:focus {
+      border-color: #ff8c6a;
+    }
+
+    input[type="text"]::placeholder {
+      color: #333;
+      letter-spacing: 4px;
+    }
+
+    button {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 12px;
+      transition: transform 0.1s, opacity 0.2s;
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    button:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #4a90d9, #6ab0ff);
+      color: #fff;
+    }
+
+    .hero .btn-primary {
+      background: linear-gradient(135deg, #d94a2a, #ff8c6a);
+    }
+
+    .status {
+      margin-top: 20px;
+      padding: 14px;
+      border-radius: 10px;
+      font-size: 14px;
+      display: none;
+    }
+
+    .status.show {
+      display: block;
+    }
+
+    .status.waiting {
+      background: #1a1a3a;
+      color: #6ab0ff;
+      border: 1px solid #2a2a6a;
+    }
+
+    .status.success {
+      background: #0a2a0a;
+      color: #6aff8c;
+      border: 1px solid #1a6a2a;
+    }
+
+    .status.error {
+      background: #2a0a0a;
+      color: #ff6a6a;
+      border: 1px solid #6a1a1a;
+    }
+
+    .role-select {
+      display: none;
+    }
+
+    .role-select.show {
+      display: block;
+    }
+
+    .role-buttons {
+      display: flex;
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    .role-btn {
+      flex: 1;
+      padding: 20px;
+      border-radius: 12px;
+      border: 2px solid transparent;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-align: center;
+      font-size: 14px;
+    }
+
+    .role-btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .role-btn .icon {
+      font-size: 36px;
+      margin-bottom: 8px;
+    }
+
+    .role-btn .name {
+      font-weight: 700;
+      font-size: 16px;
+    }
+
+    .role-btn .desc {
+      color: #888;
+      font-size: 12px;
+      margin-top: 4px;
+    }
+
+    .role-btn-guardian {
+      background: #0d1a2e;
+      border-color: #2a5a9a;
+    }
+
+    .role-btn-guardian:hover {
+      border-color: #6ab0ff;
+      background: #1a2a4a;
+    }
+
+    .role-btn-hero {
+      background: #2e0d0d;
+      border-color: #9a2a2a;
+    }
+
+    .role-btn-hero:hover {
+      border-color: #ff8c6a;
+      background: #4a1a1a;
+    }
+
+    /* ── Phaser canvas ─────────────────────────────── */
+    #game-container {
+      display: none;
+      width: 100vw;
+      height: 100vh;
+    }
+
+    #game-container canvas {
+      display: block;
+    }
+
+    /* ── HUD ─────────────────────────────────────────── */
+    #hud {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      padding: 10px 16px;
+      background: rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 14px;
+      z-index: 100;
+      pointer-events: none;
+    }
+
+    #hud.show {
+      display: flex;
+    }
+
+    .hud-badge {
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 12px;
+    }
+
+    .hud-guardian {
+      background: #1a3a6a;
+      color: #6ab0ff;
+      border: 1px solid #6ab0ff;
+    }
+
+    .hud-hero {
+      background: #3a1a1a;
+      color: #ff8c6a;
+      border: 1px solid #ff8c6a;
+    }
+
+    .hud-ping {
+      color: #6aff8c;
+      font-size: 12px;
+    }
+
+    .hud-energy {
+      color: #ffd76a;
+      font-weight: 700;
+    }
+
+    .hud-health {
+      color: #ff6a6a;
+      font-weight: 700;
+    }
+
+    /* ── Tuzak seçici ────────────────────────────────── */
+    #trap-bar {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(0, 0, 0, 0.75);
+      border: 1px solid #2a2a5a;
+      border-radius: 12px;
+      padding: 8px 12px;
+      gap: 8px;
+      z-index: 100;
+      display: none;
+    }
+
+    #trap-bar.show {
+      display: flex;
+    }
+
+    .trap-btn {
+      width: 60px;
+      height: 60px;
+      border-radius: 10px;
+      border: 2px solid #333;
+      background: #13132a;
+      cursor: pointer;
+      font-size: 26px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      transition: all 0.15s;
+    }
+
+    .trap-btn span {
+      font-size: 9px;
+      color: #888;
+    }
+
+    .trap-btn:hover {
+      border-color: #6ab0ff;
+      background: #1a2a4a;
+    }
+
+    .trap-btn.active {
+      border-color: #6ab0ff;
+      background: #1a3a6a;
+    }
+
+    /* ── Dokunmatik Joystick (sadece hero) ──────────── */
+    #joystick-zone {
+      position: fixed;
+      bottom: 28px;
+      left: 28px;
+      width: 130px;
+      height: 130px;
+      z-index: 200;
+      display: none;
+      /* oyun başlayınca hero ise açılır */
+      touch-action: none;
+      user-select: none;
+    }
+
+    #joystick-base {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.08);
+      border: 2px solid rgba(255, 140, 106, 0.35);
+      backdrop-filter: blur(4px);
+    }
+
+    #joystick-thumb {
+      position: absolute;
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #ff8c6a, #c0401a);
+      box-shadow: 0 0 14px rgba(255, 140, 106, 0.6);
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      transition: box-shadow 0.1s;
+      pointer-events: none;
+    }
+
+    #joystick-thumb.active {
+      box-shadow: 0 0 22px rgba(255, 140, 106, 0.9);
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ── LOBBY ──────────────────────────────────────── -->
+  <div id="lobby">
+    <div class="card" id="mainCard">
+
+      <!-- Rol seçim -->
+      <div class="role-select show" id="roleSelect">
+        <div class="role-badge" style="background:#1a1a3a;color:#aaa;border-color:#333">🌍 DÜNYA KURTARICILARI</div>
+        <h1>Rolünü Seç</h1>
+        <p class="subtitle">Kim hangi rolü oynuyor?</p>
+        <div class="role-buttons">
+          <div class="role-btn role-btn-guardian" onclick="selectRole('guardian')">
+            <div class="icon">🛡️</div>
+            <div class="name">Koruyucu</div>
+            <div class="desc">Haritayı görür<br>Tuzak kurar</div>
+          </div>
+          <div class="role-btn role-btn-hero" onclick="selectRole('hero')">
+            <div class="icon">🏃</div>
+            <div class="name">Kahraman</div>
+            <div class="desc">Sahada koşar<br>Canavarlardan kaçar</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bağlantı ekranı -->
+      <div id="gameScreen" style="display:none">
+        <div class="role-badge" id="roleBadge"></div>
+        <h1 id="screenTitle"></h1>
+        <p class="subtitle" id="screenSubtitle"></p>
+
+        <div id="guardianPanel" style="display:none">
+          <div class="room-box">
+            <div class="room-label">📡 ODA KODUN</div>
+            <div class="room-id" id="myRoomId">····</div>
+          </div>
+          <p style="color:#666;font-size:13px">Arkadaşına bu kodu ver, o bağlansın.</p>
+        </div>
+
+        <div id="heroPanel" style="display:none">
+          <input type="text" id="roomInput" placeholder="XXXX" maxlength="4"
+            oninput="this.value=this.value.toUpperCase()" />
+          <button class="btn-primary" id="connectBtn" onclick="connectToGuardian()" disabled>
+            🔗 Bağlan
+          </button>
+        </div>
+
+        <div class="status" id="statusBox"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── PHASER ─────────────────────────────────────── -->
+  <div id="game-container"></div>
+
+  <!-- ── DOKUNMATIK JOYSTİCK (hero) ───────────────── -->
+  <div id="joystick-zone">
+    <div id="joystick-base"></div>
+    <div id="joystick-thumb"></div>
+  </div>
+
+  <!-- ── HUD ───────────────────────────────────────── -->
+  <div id="hud">
+    <div class="hud-badge" id="hudBadge"></div>
+    <div id="hudMid"></div>
+    <div class="hud-ping" id="hudPing">-- ms</div>
+  </div>
+
+  <!-- ── TUZAK SEÇİCİ (sadece koruyucu) ────────────── -->
+  <div id="trap-bar">
+    <div class="trap-btn active" id="trap-fire" onclick="selectTrap('fire')">🔥<span>Ateş</span></div>
+    <div class="trap-btn" id="trap-ice" onclick="selectTrap('ice')">❄️<span>Buz</span></div>
+    <div class="trap-btn" id="trap-wall" onclick="selectTrap('wall')">🧱<span>Duvar</span></div>
+    <div class="trap-btn" id="trap-light" onclick="selectTrap('light')">💡<span>Işık</span></div>
+  </div>
+
+  <script>
+    // ═══════════════════════════════════════════════════
+    //  SABİTLER
+    // ═══════════════════════════════════════════════════
+    const PEER_HOST = window.location.hostname;
+    const PEER_PORT = 9000;
+    const HARITA_G = 1600;
+    const HARITA_Y = 1200;
+    const TILE = 40;
+    const KAHRAMAN_HIZ = 180;
+    const DUSMAN_HIZ = 55;
+    const DUSMAN_SPAWN_MS = 3500;
+    const TUZAK_MALIYET = { fire: 1, ice: 1, wall: 2, light: 1 };
+    const TUZAK_EMOJI = { fire: "🔥", ice: "❄️", wall: "🧱", light: "💡" };
+    const TUZAK_HASAR = { fire: 50, ice: 0, wall: 0, light: 40 };
+
+    // ═══════════════════════════════════════════════════
+    //  GLOBAL STATE
+    // ═══════════════════════════════════════════════════
+    let rol = null;
+    let peer = null;
+    let conn = null;
+    let pingStart = null;
+    let phaserOyun = null;
+    let seciliTuzak = "fire";
+
+    let durum_oyun = {
+      kahraman: { x: 400, y: 400, can: 100, enerji: 6 },
+      dusmanlar: [],
+      tuzaklar: [],
+      puan: 0,
+      tick: 0,
+    };
+
+    // ═══════════════════════════════════════════════════
+    //  LOBBY
+    // ═══════════════════════════════════════════════════
+    const urlRol = new URLSearchParams(window.location.search).get("role");
+    if (urlRol === "guardian" || urlRol === "hero") {
+      selectRole(urlRol);
+    } else {
+      document.getElementById("roleSelect").classList.add("show");
+    }
+
+    function selectRole(r) {
+      rol = r;
+      history.replaceState(null, "", `?role=${r}`);
+      document.getElementById("roleSelect").style.display = "none";
+      document.getElementById("gameScreen").style.display = "block";
+      document.getElementById("mainCard").classList.add(r);
+
+      if (r === "guardian") {
+        document.getElementById("roleBadge").textContent = "🛡️ KORUYUCU";
+        document.getElementById("screenTitle").textContent = "Oda Hazır";
+        document.getElementById("screenSubtitle").textContent = "Arkadaşın bağlanmayı bekliyor…";
+        document.getElementById("guardianPanel").style.display = "block";
+        lobbyGuardian();
+      } else {
+        document.getElementById("roleBadge").textContent = "🏃 KAHRAMAN";
+        document.getElementById("screenTitle").textContent = "Odaya Gir";
+        document.getElementById("screenSubtitle").textContent = "Koruyucunun verdiği kodu gir";
+        document.getElementById("heroPanel").style.display = "block";
+        lobbyHero();
+      }
+    }
+
+    // ── PeerJS: Koruyucu ──────────────────────────────
+    function lobbyGuardian() {
+      const oda = Math.random().toString(36).substring(2, 6).toUpperCase();
+      peer = new Peer(oda, { host: PEER_HOST, port: PEER_PORT, path: "/" });
+      peer.on("open", (id) => {
+        document.getElementById("myRoomId").textContent = id;
+        gosterDurum("waiting", `⏳ "${id}" odasında bekliyorum…`);
+      });
+      peer.on("connection", (c) => {
+        conn = c;
+        baglantiKur();
+        gosterDurum("success", "✅ Arkadaş bağlandı! Oyun başlıyor…");
+        setTimeout(oyunuBaslat, 1200);
+      });
+      peer.on("error", (e) => gosterDurum("error", `❌ ${e.message}`));
+    }
+
+    // ── PeerJS: Kahraman ──────────────────────────────
+    function lobbyHero() {
+      peer = new Peer({ host: PEER_HOST, port: PEER_PORT, path: "/" });
+      peer.on("open", () => {
+        gosterDurum("waiting", "⏳ Hazır. Oda kodunu gir.");
+        document.getElementById("connectBtn").disabled = false;
+      });
+      peer.on("error", (e) => gosterDurum("error", `❌ ${e.message}`));
+    }
+
+    function connectToGuardian() {
+      const kod = document.getElementById("roomInput").value.trim().toUpperCase();
+      if (kod.length !== 4) { gosterDurum("error", "⚠️ 4 haneli kodu eksiksiz gir!"); return; }
+      gosterDurum("waiting", `🔗 "${kod}" odasına bağlanıyorum…`);
+      document.getElementById("connectBtn").disabled = true;
+      conn = peer.connect(kod, { reliable: true });
+      conn.on("open", () => {
+        baglantiKur();
+        gosterDurum("success", "✅ Bağlandım! Oyun başlıyor…");
+        setTimeout(oyunuBaslat, 1200);
+      });
+      conn.on("error", (e) => {
+        gosterDurum("error", `❌ ${e.message}`);
+        document.getElementById("connectBtn").disabled = false;
+      });
+    }
+
+    // ═══════════════════════════════════════════════════
+    //  P2P — Mesaj işleyici
+    // ═══════════════════════════════════════════════════
+    function baglantiKur() {
+      conn.on("data", (veri) => {
+        if (veri.type === "ping") { conn.send({ type: "pong", id: veri.id }); return; }
+        if (veri.type === "pong") {
+          const ms = Date.now() - pingStart;
+          document.getElementById("hudPing").textContent = `${ms}ms`;
+          return;
+        }
+        if (veri.type === "state" && rol === "hero") {
+          durum_oyun = veri.payload;
+          phaserOyun?.scene.getScene("KahramanScene")?.disSyncAl(veri.payload);
+          const el = document.getElementById("hudCan");
+          if (el) el.textContent = veri.payload.kahraman.can;
+          return;
+        }
+        if (veri.type === "hero_hareket" && rol === "guardian") {
+          durum_oyun.kahraman.x = veri.x;
+          durum_oyun.kahraman.y = veri.y;
+          phaserOyun?.scene.getScene("KoruyucuScene")?.kahramanGuncelle(veri.x, veri.y);
+          return;
+        }
+        if (veri.type === "tuzak_koy" && rol === "hero") {
+          phaserOyun?.scene.getScene("KahramanScene")?.tuzakEkle(veri.tuzak);
+          return;
+        }
+      });
+
+      conn.on("close", () => {
+        document.getElementById("hudPing").textContent = "❌ Kesildi";
+      });
+
+      // Ping döngüsü
+      let pid = 0;
+      setInterval(() => {
+        if (conn?.open) { pingStart = Date.now(); conn.send({ type: "ping", id: pid++ }); }
+      }, 2000);
+    }
+
+    function gonder(veri) {
+      if (conn?.open) conn.send(veri);
+    }
+
+    // ═══════════════════════════════════════════════════
+    //  LOBBY → OYUN GEÇİŞİ
+    // ═══════════════════════════════════════════════════
+    // Joystick vektörü — KahramanScene.update() buradan okur
+    const joystickVec = { x: 0, y: 0 };
+
+    function joystickBaglanti() {
+      const zone = document.getElementById("joystick-zone");
+      const thumb = document.getElementById("joystick-thumb");
+      const R = 65; // base yarıçapı (px)
+
+      let aktif = false;
+      let basTouchId = null;
+
+      zone.addEventListener("touchstart", (e) => {
+        e.preventDefault();
+        const t = e.changedTouches[0];
+        basTouchId = t.identifier;
+        aktif = true;
+        thumb.classList.add("active");
+        dokunHesapla(t.clientX, t.clientY);
+      }, { passive: false });
+
+      zone.addEventListener("touchmove", (e) => {
+        e.preventDefault();
+        for (const t of e.changedTouches) {
+          if (t.identifier === basTouchId) {
+            dokunHesapla(t.clientX, t.clientY);
+            break;
+          }
+        }
+      }, { passive: false });
+
+      const birak = (e) => {
+        for (const t of e.changedTouches) {
+          if (t.identifier === basTouchId) {
+            aktif = false;
+            basTouchId = null;
+            joystickVec.x = 0;
+            joystickVec.y = 0;
+            thumb.style.transform = "translate(-50%, -50%)";
+            thumb.classList.remove("active");
+            break;
+          }
+        }
+      };
+      zone.addEventListener("touchend", birak, { passive: false });
+      zone.addEventListener("touchcancel", birak, { passive: false });
+
+      function dokunHesapla(cx, cy) {
+        const rect = zone.getBoundingClientRect();
+        const mx = cx - rect.left - R;
+        const my = cy - rect.top - R;
+        const dist = Math.hypot(mx, my);
+        const clamp = Math.min(dist, R);
+        const angle = Math.atan2(my, mx);
+        const ox = Math.cos(angle) * clamp;
+        const oy = Math.sin(angle) * clamp;
+
+        joystickVec.x = ox / R;   // -1 … 1
+        joystickVec.y = oy / R;
+
+        thumb.style.transform = `translate(calc(-50% + ${ox}px), calc(-50% + ${oy}px))`;
+      }
+    }
+
+    function oyunuBaslat() {
+      document.getElementById("lobby").style.display = "none";
+      document.getElementById("game-container").style.display = "block";
+      document.getElementById("hud").classList.add("show");
+
+      if (rol === "guardian") {
+        document.getElementById("trap-bar").classList.add("show");
+        document.getElementById("hudBadge").textContent = "🛡️ KORUYUCU";
+        document.getElementById("hudBadge").className = "hud-badge hud-guardian";
+        document.getElementById("hudMid").innerHTML = `
+      <span class="hud-energy">⚡ Enerji: <b id="hudEnerji">${durum_oyun.kahraman.enerji}</b></span>
+      &nbsp;&nbsp;
+      <span style="color:#6aff8c">🏆 Puan: <b id="hudPuan">0</b></span>
+    `;
+        phaserOyun = baslat("guardian");
+      } else {
+        document.getElementById("hudBadge").textContent = "🏃 KAHRAMAN";
+        document.getElementById("hudBadge").className = "hud-badge hud-hero";
+        document.getElementById("hudMid").innerHTML = `
+      <span class="hud-health">❤️ Can: <b id="hudCan">${durum_oyun.kahraman.can}</b></span>
+    `;
+        // Joystick'i göster ve bağla
+        const jz = document.getElementById("joystick-zone");
+        jz.style.display = "block";
+        joystickBaglanti();
+        phaserOyun = baslat("hero");
+      }
+    }
+
+    function baslat(hangiRol) {
+      return new Phaser.Game({
+        type: Phaser.AUTO,
+        parent: "game-container",
+        width: window.innerWidth,
+        height: window.innerHeight,
+        backgroundColor: "#0a0a1a",
+        physics: { default: "arcade", arcade: { debug: false } },
+        scene: hangiRol === "guardian" ? [KoruyucuScene] : [KahramanScene],
+      });
+    }
+
+    // ═══════════════════════════════════════════════════
+    //  KORUYUCU SCENE
+    // ═══════════════════════════════════════════════════
+    class KoruyucuScene extends Phaser.Scene {
+      constructor() { super({ key: "KoruyucuScene" }); }
+
+      create() {
+        // Zoom — tüm haritayı sığdır
+        const zoom = Math.min(
+          this.scale.width / HARITA_G,
+          this.scale.height / HARITA_Y
+        ) * 0.92;
+        this.cameras.main.setZoom(zoom);
+        this.cameras.main.centerOn(HARITA_G / 2, HARITA_Y / 2);
+
+        this.zeminCiz();
+
+        // Kahraman nokta göstergesi
+        this.kahramanDaire = this.add.circle(
+          durum_oyun.kahraman.x, durum_oyun.kahraman.y, 10, 0xff8c6a
+        );
+        this.kahramanIcon = this.add.text(
+          durum_oyun.kahraman.x, durum_oyun.kahraman.y - 18,
+          "🏃", { fontSize: "18px" }
+        ).setOrigin(0.5);
+
+        // Gruplar
+        this.tuzaklar = {};
+        this.dusmanlar = {};
+
+        // Tıklama → tuzak koy
+        this.input.on("pointerdown", (ptr) => this.tuzakKoy(ptr.worldX, ptr.worldY));
+
+        // Düşman spawn döngüsü
+        this.time.addEvent({
+          delay: DUSMAN_SPAWN_MS, loop: true,
+          callback: this.dusmanSpawn, callbackScope: this,
+        });
+
+        // State gönderme döngüsü
+        this.time.addEvent({
+          delay: 80, loop: true,
+          callback: () => {
+            durum_oyun.tick++;
+            gonder({ type: "state", payload: durum_oyun });
+          },
+        });
+
+        console.log("KoruyucuScene hazır — haritaya tıkla, tuzak koy!");
+      }
+
+      zeminCiz() {
+        const g = this.add.graphics();
+        g.fillStyle(0x0c1a0c); g.fillRect(0, 0, HARITA_G, HARITA_Y);
+        g.lineStyle(1, 0x182818, 0.6);
+        for (let x = 0; x <= HARITA_G; x += TILE) { g.moveTo(x, 0); g.lineTo(x, HARITA_Y); }
+        for (let y = 0; y <= HARITA_Y; y += TILE) { g.moveTo(0, y); g.lineTo(HARITA_G, y); }
+        g.strokePath();
+        g.lineStyle(3, 0x336633); g.strokeRect(2, 2, HARITA_G - 4, HARITA_Y - 4);
+
+        // Saçılmış ağaçlar
+        [[200, 300], [400, 150], [800, 200], [1200, 400], [600, 700],
+        [1000, 600], [300, 900], [1400, 200], [100, 600], [1300, 900],
+        [700, 400], [1100, 300], [500, 500]].forEach(([x, y]) => {
+          this.add.text(x, y, "🌲", { fontSize: "24px" }).setOrigin(0.5);
+        });
+      }
+
+      kahramanGuncelle(x, y) {
+        this.kahramanDaire?.setPosition(x, y);
+        this.kahramanIcon?.setPosition(x, y - 18);
+      }
+
+      tuzakKoy(wx, wy) {
+        const maliyet = TUZAK_MALIYET[seciliTuzak] || 1;
+        if (durum_oyun.kahraman.enerji < maliyet) {
+          console.log("Yeterli enerji yok!");
+          return;
+        }
+        // Tile'a yapıştır
+        const tx = Math.round(wx / TILE) * TILE + TILE / 2;
+        const ty = Math.round(wy / TILE) * TILE + TILE / 2;
+
+        const tuzak = { id: `t_${Date.now()}`, x: tx, y: ty, tip: seciliTuzak, aktif: true };
+        durum_oyun.tuzaklar.push(tuzak);
+        durum_oyun.kahraman.enerji -= maliyet;
+
+        // Görsel
+        this.add.text(tx, ty, TUZAK_EMOJI[seciliTuzak], { fontSize: "22px" }).setOrigin(0.5);
+        this.tuzaklar[tuzak.id] = tuzak;
+
+        // Kahraman'a bildir
+        gonder({ type: "tuzak_koy", tuzak });
+
+        // HUD güncelle
+        const el = document.getElementById("hudEnerji");
+        if (el) el.textContent = durum_oyun.kahraman.enerji;
+
+        console.log(`Tuzak koyuldu: ${seciliTuzak} @ (${tx}, ${ty})`);
+      }
+
+      dusmanSpawn() {
+        const kenar = Phaser.Math.Between(0, 3);
+        const sx = kenar === 1 ? HARITA_G : kenar === 3 ? 0 : Phaser.Math.Between(20, HARITA_G - 20);
+        const sy = kenar === 0 ? 0 : kenar === 2 ? HARITA_Y : Phaser.Math.Between(20, HARITA_Y - 20);
+
+        const d = { id: `d_${Date.now()}`, x: sx, y: sy, can: 100 };
+        durum_oyun.dusmanlar.push(d);
+
+        const sprite = this.add.text(sx, sy, "👾", { fontSize: "22px" }).setOrigin(0.5);
+        sprite.setData("id", d.id);
+        this.dusmanlar[d.id] = { data: d, sprite };
+
+        console.log(`Düşman spawn oldu @ (${sx}, ${sy})`);
+      }
+
+      update() {
+        const kx = durum_oyun.kahraman.x;
+        const ky = durum_oyun.kahraman.y;
+        const dt = 1 / 60;
+
+        // Düşmanları hareket ettir
+        const silinecekler = [];
+        durum_oyun.dusmanlar.forEach((d, i) => {
+          const obj = this.dusmanlar[d.id];
+          if (!obj) return;
+
+          // Kahramana doğru git
+          const dx = kx - d.x;
+          const dy = ky - d.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist > 10) {
+            d.x += (dx / dist) * DUSMAN_HIZ * dt;
+            d.y += (dy / dist) * DUSMAN_HIZ * dt;
+            obj.sprite.setPosition(d.x, d.y);
+          } else {
+            // Kahramana çarptı
+            durum_oyun.kahraman.can = Math.max(0, durum_oyun.kahraman.can - 0.3);
+            const canEl = document.getElementById("hudCan");
+            if (canEl) canEl.textContent = Math.floor(durum_oyun.kahraman.can);
+          }
+
+          // Tuzak çarpışması
+          durum_oyun.tuzaklar.forEach((t) => {
+            if (!t.aktif) return;
+            if (Math.hypot(t.x - d.x, t.y - d.y) < 28) {
+              const hasar = TUZAK_HASAR[t.tip] || 0;
+              if (hasar > 0) {
+                d.can -= hasar;
+                if (t.tip !== "wall") t.aktif = false;
+              }
+            }
+          });
+
+          if (d.can <= 0) silinecekler.push(i);
+        });
+
+        // Ölen düşmanları sil (tersten sil, index kaymasın)
+        silinecekler.reverse().forEach((i) => {
+          const d = durum_oyun.dusmanlar[i];
+          if (!d) return;
+          this.dusmanlar[d.id]?.sprite.destroy();
+          delete this.dusmanlar[d.id];
+          durum_oyun.dusmanlar.splice(i, 1);
+          durum_oyun.puan += 10;
+          durum_oyun.kahraman.enerji = Math.min(durum_oyun.kahraman.enerji + 1, 20);
+
+          const enerjiEl = document.getElementById("hudEnerji");
+          if (enerjiEl) enerjiEl.textContent = durum_oyun.kahraman.enerji;
+          const puanEl = document.getElementById("hudPuan");
+          if (puanEl) puanEl.textContent = durum_oyun.puan;
+        });
+      }
+    }
+
+    // ═══════════════════════════════════════════════════
+    //  KAHRAMAN SCENE
+    // ═══════════════════════════════════════════════════
+    class KahramanScene extends Phaser.Scene {
+      constructor() { super({ key: "KahramanScene" }); }
+
+      create() {
+        this.physics.world.setBounds(0, 0, HARITA_G, HARITA_Y);
+        this.zeminCiz();
+
+        this.tuzakSpritelar = {};
+        this.dusmanSpritelar = {};
+
+        // Kahraman fizik objesi
+        this.kahraman = this.add.circle(
+          durum_oyun.kahraman.x, durum_oyun.kahraman.y, 14, 0xff8c6a
+        );
+        this.physics.add.existing(this.kahraman);
+        this.kahraman.body.setCollideWorldBounds(true);
+
+        this.kahramanEmoji = this.add.text(
+          durum_oyun.kahraman.x, durum_oyun.kahraman.y,
+          "🏃", { fontSize: "28px" }
+        ).setOrigin(0.5);
+
+        // Kamera takip
+        this.cameras.main.startFollow(this.kahraman, true, 0.08, 0.08);
+        this.cameras.main.setBounds(0, 0, HARITA_G, HARITA_Y);
+        this.cameras.main.setZoom(2.0);
+
+        // Klavye
+        this.cursors = this.input.keyboard.createCursorKeys();
+        this.wasd = this.input.keyboard.addKeys({
+          up: Phaser.Input.Keyboard.KeyCodes.W,
+          down: Phaser.Input.Keyboard.KeyCodes.S,
+          left: Phaser.Input.Keyboard.KeyCodes.A,
+          right: Phaser.Input.Keyboard.KeyCodes.D,
+        });
+
+        this.sonX = durum_oyun.kahraman.x;
+        this.sonY = durum_oyun.kahraman.y;
+
+        console.log("KahramanScene hazır — WASD veya ok tuşları ile hareket et!");
+      }
+
+      zeminCiz() {
+        const g = this.add.graphics();
+        g.fillStyle(0x0c1a0c); g.fillRect(0, 0, HARITA_G, HARITA_Y);
+        g.lineStyle(1, 0x182818, 0.4);
+        for (let x = 0; x <= HARITA_G; x += TILE) { g.moveTo(x, 0); g.lineTo(x, HARITA_Y); }
+        for (let y = 0; y <= HARITA_Y; y += TILE) { g.moveTo(0, y); g.lineTo(HARITA_G, y); }
+        g.strokePath();
+        g.lineStyle(3, 0x336633); g.strokeRect(2, 2, HARITA_G - 4, HARITA_Y - 4);
+        [[200, 300], [400, 150], [800, 200], [1200, 400], [600, 700],
+        [1000, 600], [300, 900], [1400, 200], [100, 600], [1300, 900],
+        [700, 400], [1100, 300], [500, 500]].forEach(([x, y]) => {
+          this.add.text(x, y, "🌲", { fontSize: "28px" }).setOrigin(0.5);
+        });
+      }
+
+      disSyncAl(durum) {
+        // Düşman sprite'larını güncelle
+        durum.dusmanlar.forEach((d) => {
+          if (!this.dusmanSpritelar[d.id]) {
+            this.dusmanSpritelar[d.id] = this.add.text(d.x, d.y, "👾", { fontSize: "22px" }).setOrigin(0.5);
+          } else {
+            this.dusmanSpritelar[d.id].setPosition(d.x, d.y);
+          }
+        });
+        const aktif = new Set(durum.dusmanlar.map(d => d.id));
+        Object.keys(this.dusmanSpritelar).forEach((id) => {
+          if (!aktif.has(id)) {
+            this.dusmanSpritelar[id].destroy();
+            delete this.dusmanSpritelar[id];
+          }
+        });
+      }
+
+      tuzakEkle(tuzak) {
+        if (this.tuzakSpritelar[tuzak.id]) return;
+        this.tuzakSpritelar[tuzak.id] = this.add.text(
+          tuzak.x, tuzak.y, TUZAK_EMOJI[tuzak.tip], { fontSize: "24px" }
+        ).setOrigin(0.5);
+      }
+
+      update() {
+        const body = this.kahraman.body;
+        body.setVelocity(0, 0);
+
+        // Klavye girişi
+        const sol = this.cursors.left.isDown || this.wasd.left.isDown;
+        const sag = this.cursors.right.isDown || this.wasd.right.isDown;
+        const yuk = this.cursors.up.isDown || this.wasd.up.isDown;
+        const asag = this.cursors.down.isDown || this.wasd.down.isDown;
+
+        // Joystick girişi (dokunmatik)
+        const jx = joystickVec.x;
+        const jy = joystickVec.y;
+        const ESIK = 0.12; // ölü bölge
+
+        if (Math.abs(jx) > ESIK || Math.abs(jy) > ESIK) {
+          // Joystick: sürekli hız (büyüklük orantılı)
+          body.setVelocityX(jx * KAHRAMAN_HIZ);
+          body.setVelocityY(jy * KAHRAMAN_HIZ);
+        } else {
+          // Klavye (dijital)
+          if (sol) body.setVelocityX(-KAHRAMAN_HIZ);
+          if (sag) body.setVelocityX(KAHRAMAN_HIZ);
+          if (yuk) body.setVelocityY(-KAHRAMAN_HIZ);
+          if (asag) body.setVelocityY(KAHRAMAN_HIZ);
+          if ((sol || sag) && (yuk || asag)) body.velocity.scale(0.707);
+        }
+
+        this.kahramanEmoji.setPosition(this.kahraman.x, this.kahraman.y - 4);
+
+        // Pozisyon değişince gönder
+        const nx = this.kahraman.x;
+        const ny = this.kahraman.y;
+        if (Math.abs(nx - this.sonX) + Math.abs(ny - this.sonY) > 4) {
+          this.sonX = nx; this.sonY = ny;
+          durum_oyun.kahraman.x = nx;
+          durum_oyun.kahraman.y = ny;
+          gonder({ type: "hero_hareket", x: nx, y: ny });
+        }
+      }
+    }
+
+    // ═══════════════════════════════════════════════════
+    //  YARDIMCILAR
+    // ═══════════════════════════════════════════════════
+    function selectTrap(tip) {
+      seciliTuzak = tip;
+      document.querySelectorAll(".trap-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById(`trap-${tip}`)?.classList.add("active");
+    }
+
+    function gosterDurum(tip, msg) {
+      const el = document.getElementById("statusBox");
+      el.className = `status show ${tip}`;
+      el.textContent = msg;
+    }
+  </script>
+</body>
+
+</html>
