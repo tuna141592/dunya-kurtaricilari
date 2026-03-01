@@ -22,7 +22,9 @@ export class BaglantiYoneticisi {
     /** Koruyucu: Peer sunucusunu başlat (sadece peer hazır olunca resolve olur) */
     async guardianIlkle(odaKodu: string): Promise<void> {
         return new Promise((resolve, reject) => {
-            this.peer = new Peer(odaKodu, { host: this.host(), port: PEER_PORT, path: '/' });
+            // Vercel gibi sunucusuz platformlarda server.js çalışmayacağı için
+            // public PeerJS cloud sunucusunu kullanıyoruz.
+            this.peer = new Peer(odaKodu);
             this.peer.on('open', () => resolve());
             this.peer.on('error', reject);
         });
@@ -41,7 +43,8 @@ export class BaglantiYoneticisi {
     /** Hero: Peer oluştur */
     async heroIlkle(): Promise<string> {
         return new Promise((resolve, reject) => {
-            this.peer = new Peer({ host: this.host(), port: PEER_PORT, path: '/' });
+            // Vercel gibi sunucusuz platformlar için public network
+            this.peer = new Peer();
             this.peer.on('open', (id) => resolve(id));
             this.peer.on('error', reject);
         });
