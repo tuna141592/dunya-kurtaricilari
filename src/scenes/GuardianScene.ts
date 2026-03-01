@@ -3,12 +3,13 @@ import {
     HARITA_G, HARITA_Y, TILE,
     DUSMAN_HIZ, DUSMAN_SPAWN_MS,
     TUZAK_MALIYET, TUZAK_RENK, TUZAK_SURE,
+    ANAHTAR_SPAWN_MIN, ANAHTAR_SPAWN_MAX, ANAHTAR_SURE
 } from '../constants';
 import { T_SU, T_KAYA, HARITA_GRID } from '../map';
 import { textureUret, zeminCiz } from '../textures';
 import { hudEnerjiGuncelle, hudPuanGuncelle } from '../ui/hud';
 import { drawHealthBar } from '../ui/healthbar';
-import type { OyunDurumu, Tuzak, TuzakTipi, P2PMesaj, Dusman } from '../types';
+import type { OyunDurumu, Tuzak, TuzakTipi, P2PMesaj, Dusman, Anahtar } from '../types';
 
 type GonderFn = (v: P2PMesaj) => void;
 
@@ -35,9 +36,11 @@ const DUSMAN_RADIUS = 14;   // piksel — engel çarpışma yarıçapı
 export class KoruyucuScene extends Phaser.Scene {
     private kahramanSprite!: Phaser.GameObjects.Image;
     private kahramanHalka!: Phaser.GameObjects.Graphics;
+    private kapiSprite!: Phaser.GameObjects.Image;
     private dusmanlar: Record<string, DusmanObj> = {};
     private dusmanEfektler: Record<string, DusmanEfekt> = {};
     private tuzakSpritelar: Record<string, { sprite: Phaser.GameObjects.Image; glow: Phaser.GameObjects.Graphics }> = {};
+    private anahtarSpritelar: Record<string, Phaser.GameObjects.Image> = {};
 
     constructor(
         private readonly gonder: GonderFn,
@@ -70,6 +73,12 @@ export class KoruyucuScene extends Phaser.Scene {
             this._tuzakKoy(ptr.worldX, ptr.worldY),
         );
 
+        // Kapı Spawn
+        this._kapiSpawn();
+
+        // Anahtar Spawn Timer
+        this._anahtarSpawnTimerKur();
+
         // Düşman spawn
         this.time.addEvent({
             delay: DUSMAN_SPAWN_MS, loop: true,
@@ -80,6 +89,7 @@ export class KoruyucuScene extends Phaser.Scene {
         this.time.addEvent({
             delay: 80, loop: true,
             callback: () => {
+                if (!this.durum.oyunAktif) return;
                 this.durum.tick++;
                 this.gonder({ type: 'state', payload: this.durum });
             },
@@ -111,6 +121,63 @@ export class KoruyucuScene extends Phaser.Scene {
             if (t.tip === 'wall' && Math.abs(t.x - x) < TILE * 0.6 && Math.abs(t.y - y) < TILE * 0.6) return true;
         }
         return false;
+    }
+
+    /** Haritada rastgele boş bir yer bul (su, kaya veya tuzak olmayan) */
+    private _rastgeleBosYerBul(): { x: number; y: number } | null {
+        let deneme = 0;
+        while (deneme < 100) {
+            deneme++;
+            const c = Phaser.Math.Between(1, (HARITA_G / TILE) - 2);
+            const r = Phaser.Math.Between(1, (HARITA_Y / TILE) - 2);
+            const x = c * TILE + TILE / 2;
+            const y = r * TILE + TILE / 2;
+            if (!this._isBlocked(x, y)) {
+                return { x, y };
+            }
+        }
+        return null; // bulamadı
+    }
+
+    private _kapiSpawn(): void {
+        const yer = this._rastgeleBosYerBul();
+        if (yer) {
+            this.durum.kapi = { x: yer.x, y: yer.y };
+            this.kapiSprite = this.add.image(yer.x, yer.y, 'kapi').setDepth(4);
+        }
+    }
+
+    private _anahtarSpawnTimerKur(): void {
+        const gecikme = Phaser.Math.Between(ANAHTAR_SPAWN_MIN, ANAHTAR_SPAWN_MAX);
+        this.time.delayedCall(gecikme, () => {
+            if (this.durum.oyunAktif) {
+                this._anahtarSpawn();
+                this._anahtarSpawnTimerKur();
+            }
+        });
+    }
+
+    private _anahtarSpawn(): void {
+        if (this.durum.anahtarlar.length >= 3) return; // Aynı anda 3'ten fazla anahtar olmasın
+        if (this.durum.toplananAnahtar >= 3) return; // Zaten hepsi toplandıysa çıkmasın
+
+        const yer = this._rastgeleBosYerBul();
+        if (yer) {
+            const id = `a_${Date.now()}`;
+            const anahtar: Anahtar = {
+                id, x: yer.x, y: yer.y,
+                sureBitis: Date.now() + ANAHTAR_SURE,
+            };
+            this.durum.anahtarlar.push(anahtar);
+            const sprite = this.add.image(yer.x, yer.y, 'anahtar').setDepth(6);
+
+            // Yukarı aşağı tatlı bir animasyon eklenebilir
+            this.tweens.add({
+                targets: sprite, y: yer.y - 6,
+                yoyo: true, repeat: -1, duration: 800, ease: 'Sine.easeInOut'
+            });
+            this.anahtarSpritelar[id] = sprite;
+        }
     }
 
     /** Düşmanı (dx,dy) yönünde hareket ettir, engellerde kaydır */
@@ -189,11 +256,55 @@ export class KoruyucuScene extends Phaser.Scene {
     // ── Update ──────────────────────────────────────────────────
 
     update(): void {
+        if (!this.durum.oyunAktif) return;
+
         const now = Date.now();
         const dt = 1 / 60;
         const { x: kx, y: ky } = this.durum.kahraman;
         const silinecekler: number[] = [];
+        const silTuzak: number[] = [];
+        const silAnahtar: number[] = [];
 
+        // ── Kapı teması (Level Bitişi) ──────────────────────────
+        if (this.durum.kapi && this.durum.toplananAnahtar >= 3) {
+            const distKapi = Math.hypot(kx - this.durum.kapi.x, ky - this.durum.kapi.y);
+            if (distKapi < 30) {
+                this.durum.oyunAktif = false;
+                this.gonder({ type: 'level_bitti', sonuc: 'kazandi' });
+                // Kendi arayüzünü de durdurabiliriz burada.
+            }
+        }
+
+        // ── Anahtar Toplama ve Süre Bitimi ──────────────────────
+        this.durum.anahtarlar.forEach((a, i) => {
+            const dist = Math.hypot(kx - a.x, ky - a.y);
+            if (dist < 26) {
+                // Toplandı!
+                this.durum.toplananAnahtar++;
+                this.gonder({ type: 'anahtar_alindi', id: a.id });
+                silAnahtar.push(i);
+            } else if (now > a.sureBitis) {
+                // Süresi doldu
+                silAnahtar.push(i);
+            }
+        });
+
+        // ── Anahtar Silme İşlemleri ──────────────────────────────
+        silAnahtar.reverse().forEach(i => {
+            const a = this.durum.anahtarlar[i];
+            this.durum.anahtarlar.splice(i, 1);
+            const sp = this.anahtarSpritelar[a.id];
+            if (sp) {
+                this.tweens.add({
+                    targets: sp, alpha: 0, scale: 0,
+                    duration: 300, ease: 'Power2',
+                    onComplete: () => sp.destroy()
+                });
+                delete this.anahtarSpritelar[a.id];
+            }
+        });
+
+        // ── Düşmanlar ───────────────────────────────────────────
         this.durum.dusmanlar.forEach((d, i) => {
             const obj = this.dusmanlar[d.id];
             const efekt = this.dusmanEfektler[d.id];
@@ -266,7 +377,6 @@ export class KoruyucuScene extends Phaser.Scene {
             hudPuanGuncelle(this.durum.puan);
         });
         // ── Süresi dolan tuzaklar ─────────────────────────────────
-        const silTuzak: number[] = [];
         this.durum.tuzaklar.forEach((t, i) => {
             if (t.sureBitis !== undefined && now >= t.sureBitis) silTuzak.push(i);
         });

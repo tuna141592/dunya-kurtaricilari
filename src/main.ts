@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { BaglantiYoneticisi } from './network';
 import { KoruyucuScene } from './scenes/GuardianScene';
 import { KahramanScene } from './scenes/HeroScene';
-import { hudPingGuncelle, hudCanGuncelle, hudEnerjiGuncelle } from './ui/hud';
+import { hudCanGuncelle, hudEnerjiGuncelle, hudPuanGuncelle, hudPingGuncelle, hudOyunBitti } from './ui/hud';
 import type { OyunDurumu, TuzakTipi, Rol } from './types';
 import { TUZAK_MALIYET } from './constants';
 
@@ -11,8 +11,12 @@ let durum_oyun: OyunDurumu = {
     kahraman: { x: 400, y: 400, can: 100, enerji: 6 },
     dusmanlar: [],
     tuzaklar: [],
+    anahtarlar: [],
+    toplananAnahtar: 0,
+    kapi: null,
     puan: 0,
     tick: 0,
+    oyunAktif: true,
 };
 let seciliTuzak: TuzakTipi = 'fire';
 let rol: Rol | null = null;
@@ -111,6 +115,9 @@ async function connectToGuardian(): Promise<void> {
             if (v.type === 'tuzak_koy') {
                 (phaserOyun?.scene.getScene('KahramanScene') as KahramanScene | null)
                     ?.tuzakEkle(v.tuzak);
+            }
+            if (v.type === 'level_bitti') {
+                hudOyunBitti(v.sonuc === 'kazandi');
             }
         });
         baglan.startPingLoop(hudPingGuncelle);

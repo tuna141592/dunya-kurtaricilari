@@ -424,6 +424,31 @@
         .trap-btn:hover .t-name {
             color: #ccc;
         }
+
+        /* ── Oyun Bitti Overlay ───────────────────────── */
+        #oyunBittiOverlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        #oyunBittiMesaj {
+            font-size: 48px;
+            font-weight: 900;
+            text-align: center;
+            color: #fff;
+            text-shadow: 0 0 20px rgba(255, 255, 255, 0.4);
+        }
     </style>
 </head>
 
@@ -484,8 +509,15 @@
     <!-- ── HUD ────────────────────────────────────────── -->
     <div id="hud">
         <div class="hud-badge" id="hudBadge"></div>
+        <div id="hudAnahtar" style="font-weight: bold; color: #ffd700; margin: 0 10px;">🔑 0/3</div>
         <div id="hudMid"></div>
         <div class="hud-ping" id="hudPing">--ms</div>
+    </div>
+
+    <!-- ── OYUN BİTTİ EKRANI ───────────────────────── -->
+    <div id="oyunBittiOverlay">
+        <div id="oyunBittiMesaj">OYUN BİTTİ</div>
+        <button class="btn-primary" style="max-width: 200px;" onclick="location.reload()">Tekrar Oyna</button>
     </div>
 
     <!-- ── TUZAK SEÇİCİ ──────────────────────────────── -->

@@ -26,12 +26,23 @@ export interface Tuzak {
     sureBitis?: number;   // timestamp — undefined ise sonsuz
 }
 
+export interface Anahtar {
+    id: string;
+    x: number;
+    y: number;
+    sureBitis: number;
+}
+
 export interface OyunDurumu {
     kahraman: KahramanDurum;
     dusmanlar: Dusman[];
     tuzaklar: Tuzak[];
+    anahtarlar: Anahtar[];
+    toplananAnahtar: number;
+    kapi: { x: number; y: number } | null;
     puan: number;
     tick: number;
+    oyunAktif: boolean;
 }
 
 // P2P mesaj tipleri
@@ -40,4 +51,6 @@ export type P2PMesaj =
     | { type: 'pong'; id: number }
     | { type: 'state'; payload: OyunDurumu }
     | { type: 'hero_hareket'; x: number; y: number }
-    | { type: 'tuzak_koy'; tuzak: Tuzak };
+    | { type: 'tuzak_koy'; tuzak: Tuzak }
+    | { type: 'anahtar_alindi'; id: string }
+    | { type: 'level_bitti'; sonuc: 'kazandi' | 'kaybetti' };

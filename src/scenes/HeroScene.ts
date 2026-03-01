@@ -4,9 +4,9 @@ import {
 } from '../constants';
 import { T_SU, T_KAYA, HARITA_GRID } from '../map';
 import { textureUret, zeminCiz } from '../textures';
-import { hudCanGuncelle } from '../ui/hud';
+import { hudCanGuncelle, hudAnahtarGuncelle } from '../ui/hud';
 import { drawHealthBar } from '../ui/healthbar';
-import type { OyunDurumu, Dusman, Tuzak, P2PMesaj } from '../types';
+import type { OyunDurumu, Dusman, Tuzak, P2PMesaj, Anahtar } from '../types';
 
 type GonderFn = (v: P2PMesaj) => void;
 
@@ -24,6 +24,8 @@ export class KahramanScene extends Phaser.Scene {
     private engelGrubu!: Phaser.Physics.Arcade.StaticGroup;
     private dusmanSpritelar: Record<string, DusmanRender> = {};
     private tuzakSpritelar: Record<string, { img: Phaser.GameObjects.Image; glow: Phaser.GameObjects.Graphics }> = {};
+    private anahtarSpritelar: Record<string, Phaser.GameObjects.Image> = {};
+    private kapiSprite: Phaser.GameObjects.Image | null = null;
 
     // Joystick (Phaser-native)
     private joyBase!: Phaser.GameObjects.Graphics;
@@ -200,7 +202,14 @@ export class KahramanScene extends Phaser.Scene {
             }
         }
         this._tuzaklariSync(durum.tuzaklar);
+        this._anahtarlariSync(durum.anahtarlar);
+
+        if (durum.kapi && !this.kapiSprite) {
+            this.kapiSprite = this.add.image(durum.kapi.x, durum.kapi.y, 'kapi').setDepth(4);
+        }
+
         hudCanGuncelle(durum.kahraman.can);
+        hudAnahtarGuncelle(durum.toplananAnahtar, 3);
     }
 
     tuzakEkle(tuzak: Tuzak): void {
@@ -225,6 +234,36 @@ export class KahramanScene extends Phaser.Scene {
                     onComplete: () => ts.img.destroy(),
                 });
                 delete this.tuzakSpritelar[id];
+            }
+        }
+    }
+
+    /** State sync sırasında silinmiş veya eklenmiş anahtarları senkronize et */
+    private _anahtarlariSync(aktifAnahtarlar: Anahtar[]): void {
+        const aktifIds = new Set(aktifAnahtarlar.map(a => a.id));
+
+        // Yeni eklenenler
+        aktifAnahtarlar.forEach(a => {
+            if (!this.anahtarSpritelar[a.id]) {
+                const sprite = this.add.image(a.x, a.y, 'anahtar').setDepth(6);
+                this.tweens.add({
+                    targets: sprite, y: a.y - 6,
+                    yoyo: true, repeat: -1, duration: 800, ease: 'Sine.easeInOut'
+                });
+                this.anahtarSpritelar[a.id] = sprite;
+            }
+        });
+
+        // Silinmesi gerekenler
+        for (const id of Object.keys(this.anahtarSpritelar)) {
+            if (!aktifIds.has(id)) {
+                const sp = this.anahtarSpritelar[id];
+                this.tweens.add({
+                    targets: sp, alpha: 0, scale: 0,
+                    duration: 300, ease: 'Power2',
+                    onComplete: () => sp.destroy()
+                });
+                delete this.anahtarSpritelar[id];
             }
         }
     }

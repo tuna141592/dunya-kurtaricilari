@@ -156,6 +156,39 @@ export function textureUret(scene: Phaser.Scene): void {
         gr.fillStyle(0xffffff, 0.06); gr.fillRoundedRect(8, 8, 20, 8, 4);
         gr.generateTexture('tile_kaya', 40, 40); gr.destroy();
     }
+
+    // ── Kapı (36x36) ──────────────────────────────────────────
+    if (!scene.textures.exists('kapi')) {
+        const gr = g();
+        gr.fillStyle(0x3e2723); // Koyu kahverengi taban
+        gr.fillRoundedRect(2, 2, 32, 34, 4);
+        gr.fillStyle(0x5d4037); // Tahta çizgileri
+        for (let i = 0; i < 4; i++) {
+            gr.fillRect(4 + i * 8, 2, 2, 34);
+        }
+        gr.fillStyle(0x212121); // Kilit mekanizması arkası
+        gr.fillCircle(18, 18, 6);
+        gr.fillStyle(0xffeb3b); // Sarı kilit deliği çevresi
+        gr.fillCircle(18, 18, 4);
+        gr.fillStyle(0x000000); // Kilit deliği kara delik
+        gr.fillRect(17, 16, 2, 6);
+        gr.fillCircle(18, 16, 2);
+        gr.generateTexture('kapi', 36, 36); gr.destroy();
+    }
+
+    // ── Anahtar (24x24) ───────────────────────────────────────
+    if (!scene.textures.exists('anahtar')) {
+        const gr = g();
+        gr.lineStyle(3, 0xffd700); // Altın rengi
+        // Halka kısmı
+        gr.strokeCircle(6, 12, 4);
+        // Gövde kısmı
+        gr.moveTo(10, 12); gr.lineTo(22, 12); gr.strokePath();
+        // Dişli kısmı
+        gr.moveTo(18, 12); gr.lineTo(18, 16); gr.strokePath();
+        gr.moveTo(21, 12); gr.lineTo(21, 16); gr.strokePath();
+        gr.generateTexture('anahtar', 24, 24); gr.destroy();
+    }
 }
 
 /** Tile texture adları indeks olarak */

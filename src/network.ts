@@ -1,6 +1,7 @@
 import Peer, { DataConnection } from 'peerjs';
-import type { P2PMesaj, OyunDurumu } from './types';
+import type { P2PMesaj, OyunDurumu, Tuzak } from './types';
 import { PEER_PORT } from './constants';
+import { hudOyunBitti } from './ui/hud';
 
 export type MesajHandler = (mesaj: P2PMesaj) => void;
 

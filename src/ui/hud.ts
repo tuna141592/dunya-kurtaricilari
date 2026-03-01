@@ -23,3 +23,18 @@ export function hudPingGuncelle(ms: number): void {
     const el = document.getElementById('hudPing');
     if (el) el.textContent = `${ms}ms`;
 }
+
+export function hudAnahtarGuncelle(sayi: number, max: number = 3): void {
+    const el = document.getElementById('hudAnahtar');
+    if (el) el.textContent = `🔑 ${sayi}/${max}`;
+}
+
+export function hudOyunBitti(kazandi: boolean): void {
+    const overlay = document.getElementById('oyunBittiOverlay');
+    const mesaj = document.getElementById('oyunBittiMesaj');
+    if (overlay && mesaj) {
+        overlay.style.display = 'flex';
+        mesaj.textContent = kazandi ? 'TEBRİKLER, DÜNYAYI KURTARDINIZ! 🎉' : 'OYUN BİTTİ!';
+        mesaj.style.color = kazandi ? '#4caf50' : '#f44336';
+    }
+}

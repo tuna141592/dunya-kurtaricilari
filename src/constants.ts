@@ -27,3 +27,10 @@ export const TUZAK_SURE: Record<TuzakTipi, number | undefined> = {
     wall: undefined,
     light: undefined,
 };
+
+export const ANAHTAR_SURE = 15_000;
+export const ANAHTAR_SPAWN_MIN = 8_000;
+export const ANAHTAR_SPAWN_MAX = 20_000;
+export const KAPI_RENK = 0x8b4513; // Kahverengi
+export const KAPI_KILIT_RENK = 0x333333;
+export const ANAHTAR_RENK = 0xffd700; // Altın sarısı
