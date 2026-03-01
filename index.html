@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>🌍 Dünya Kurtarıcılar</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: #0a0a1a;
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* ── Lobby ───────────────────────────────────────── */
+        #lobby {
+            padding: 20px;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .card {
+            background: #13132a;
+            border: 2px solid #2a2a5a;
+            border-radius: 16px;
+            padding: 32px;
+            max-width: 480px;
+            width: 100%;
+            text-align: center;
+        }
+
+        .role-badge {
+            display: inline-block;
+            padding: 6px 18px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-bottom: 16px;
+        }
+
+        .guardian .role-badge {
+            background: #1a3a6a;
+            color: #6ab0ff;
+            border: 1px solid #6ab0ff;
+        }
+
+        .hero .role-badge {
+            background: #3a1a1a;
+            color: #ff8c6a;
+            border: 1px solid #ff8c6a;
+        }
+
+        h1 {
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: #888;
+            font-size: 14px;
+            margin-bottom: 28px;
+        }
+
+        .room-box {
+            background: #0a0a1a;
+            border: 2px dashed #2a2a5a;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .room-label {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 8px;
+            letter-spacing: 1px;
+        }
+
+        .room-id {
+            font-size: 36px;
+            font-weight: 900;
+            letter-spacing: 8px;
+            color: #6ab0ff;
+            font-family: monospace;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            background: #0a0a1a;
+            border: 2px solid #2a2a5a;
+            border-radius: 10px;
+            color: #fff;
+            font-size: 28px;
+            font-weight: 900;
+            letter-spacing: 8px;
+            text-align: center;
+            padding: 16px;
+            font-family: monospace;
+            outline: none;
+            transition: border-color 0.2s;
+            text-transform: uppercase;
+        }
+
+        input[type="text"]:focus {
+            border-color: #ff8c6a;
+        }
+
+        input[type="text"]::placeholder {
+            color: #333;
+            letter-spacing: 4px;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 12px;
+            transition: transform 0.1s, opacity 0.2s;
+        }
+
+        button:active {
+            transform: scale(0.97);
+        }
+
+        button:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #4a90d9, #6ab0ff);
+            color: #fff;
+        }
+
+        .hero .btn-primary {
+            background: linear-gradient(135deg, #d94a2a, #ff8c6a);
+        }
+
+        .status {
+            margin-top: 20px;
+            padding: 14px;
+            border-radius: 10px;
+            font-size: 14px;
+            display: none;
+        }
+
+        .status.show {
+            display: block;
+        }
+
+        .status.waiting {
+            background: #1a1a3a;
+            color: #6ab0ff;
+            border: 1px solid #2a2a6a;
+        }
+
+        .status.success {
+            background: #0a2a0a;
+            color: #6aff8c;
+            border: 1px solid #1a6a2a;
+        }
+
+        .status.error {
+            background: #2a0a0a;
+            color: #ff6a6a;
+            border: 1px solid #6a1a1a;
+        }
+
+        .role-select {
+            display: none;
+        }
+
+        .role-select.show {
+            display: block;
+        }
+
+        .role-buttons {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .role-btn {
+            flex: 1;
+            padding: 20px;
+            border-radius: 12px;
+            border: 2px solid transparent;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: center;
+            font-size: 14px;
+        }
+
+        .role-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .role-btn .icon {
+            font-size: 36px;
+            margin-bottom: 8px;
+        }
+
+        .role-btn .name {
+            font-weight: 700;
+            font-size: 16px;
+        }
+
+        .role-btn .desc {
+            color: #888;
+            font-size: 12px;
+            margin-top: 4px;
+        }
+
+        .role-btn-guardian {
+            background: #0d1a2e;
+            border-color: #2a5a9a;
+        }
+
+        .role-btn-guardian:hover {
+            border-color: #6ab0ff;
+            background: #1a2a4a;
+        }
+
+        .role-btn-hero {
+            background: #2e0d0d;
+            border-color: #9a2a2a;
+        }
+
+        .role-btn-hero:hover {
+            border-color: #ff8c6a;
+            background: #4a1a1a;
+        }
+
+        /* ── Game container ──────────────────────────────── */
+        #game-container {
+            display: none;
+            width: 100vw;
+            height: 100vh;
+        }
+
+        #game-container canvas {
+            display: block;
+        }
+
+        /* ── HUD ─────────────────────────────────────────── */
+        #hud {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            padding: 10px 16px;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(6px);
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 14px;
+            z-index: 100;
+            pointer-events: none;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        #hud.show {
+            display: flex;
+        }
+
+        .hud-badge {
+            padding: 4px 12px;
+            border-radius: 999px;
+            font-weight: 700;
+            font-size: 12px;
+        }
+
+        .hud-guardian {
+            background: #1a3a6a;
+            color: #6ab0ff;
+            border: 1px solid #6ab0ff;
+        }
+
+        .hud-hero {
+            background: #3a1a1a;
+            color: #ff8c6a;
+            border: 1px solid #ff8c6a;
+        }
+
+        .hud-ping {
+            color: #6aff8c;
+            font-size: 12px;
+            font-family: monospace;
+        }
+
+        /* ── Can / Enerji bar ───────────────────────────── */
+        .bar-wrap {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .bar-label {
+            font-size: 11px;
+            color: #aaa;
+            white-space: nowrap;
+        }
+
+        .bar-bg {
+            width: 120px;
+            height: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 5px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+        }
+
+        .bar-fill {
+            height: 100%;
+            border-radius: 5px;
+            transition: width 0.2s;
+        }
+
+        .bar-can .bar-fill {
+            background: linear-gradient(90deg, #ff4444, #ff8888);
+        }
+
+        .bar-enerji .bar-fill {
+            background: linear-gradient(90deg, #ffaa00, #ffdd44);
+        }
+
+        .bar-val {
+            font-size: 12px;
+            font-weight: 700;
+            font-family: monospace;
+            min-width: 28px;
+        }
+
+        /* ── Tuzak seçici ─────────────────────────────── */
+        #trap-bar {
+            position: fixed;
+            bottom: 16px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(5, 5, 20, 0.85);
+            border: 1px solid #2a2a5a;
+            border-radius: 14px;
+            padding: 10px 14px;
+            gap: 8px;
+            z-index: 100;
+            display: none;
+            backdrop-filter: blur(8px);
+            box-shadow: 0 4px 24px rgba(0, 0, 0, 0.5);
+        }
+
+        #trap-bar.show {
+            display: flex;
+        }
+
+        .trap-btn {
+            width: 64px;
+            height: 64px;
+            border-radius: 12px;
+            border: 2px solid #333;
+            background: #0d0d22;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+            transition: all 0.15s;
+            position: relative;
+        }
+
+        .trap-btn .t-icon {
+            font-size: 26px;
+            line-height: 1;
+        }
+
+        .trap-btn .t-name {
+            font-size: 9px;
+            color: #888;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        .trap-btn .t-cost {
+            position: absolute;
+            top: 4px;
+            right: 6px;
+            font-size: 9px;
+            color: #ffaa00;
+            font-weight: 700;
+        }
+
+        .trap-btn:hover {
+            border-color: #6ab0ff;
+            background: #1a2a4a;
+            transform: translateY(-2px);
+        }
+
+        .trap-btn.active {
+            border-color: #6ab0ff;
+            background: #1a3a6a;
+            box-shadow: 0 0 12px rgba(106, 176, 255, 0.4);
+        }
+
+        .trap-btn:hover .t-name {
+            color: #ccc;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- ── LOBBY ───────────────────────────────────────── -->
+    <div id="lobby">
+        <div class="card" id="mainCard">
+
+            <div class="role-select" id="roleSelect">
+                <div class="role-badge" style="background:#1a1a3a;color:#aaa;border-color:#333">🌍 DÜNYA KURTARICILARI
+                </div>
+                <h1>Rolünü Seç</h1>
+                <p class="subtitle">Kim hangi rolü oynuyor?</p>
+                <div class="role-buttons">
+                    <div class="role-btn role-btn-guardian" onclick="selectRole('guardian')">
+                        <div class="icon">🛡️</div>
+                        <div class="name">Koruyucu</div>
+                        <div class="desc">Haritayı görür<br>Tuzak kurar</div>
+                    </div>
+                    <div class="role-btn role-btn-hero" onclick="selectRole('hero')">
+                        <div class="icon">🏃</div>
+                        <div class="name">Kahraman</div>
+                        <div class="desc">Sahada koşar<br>Canavarlardan kaçar</div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="gameScreen" style="display:none">
+                <div class="role-badge" id="roleBadge"></div>
+                <h1 id="screenTitle"></h1>
+                <p class="subtitle" id="screenSubtitle"></p>
+
+                <div id="guardianPanel" style="display:none">
+                    <div class="room-box">
+                        <div class="room-label">📡 ODA KODUN</div>
+                        <div class="room-id" id="myRoomId">····</div>
+                    </div>
+                    <p style="color:#666;font-size:13px">Arkadaşına bu kodu ver, o bağlansın.</p>
+                </div>
+
+                <div id="heroPanel" style="display:none">
+                    <input type="text" id="roomInput" placeholder="XXXX" maxlength="4"
+                        oninput="this.value=this.value.toUpperCase()" />
+                    <button class="btn-primary" id="connectBtn" onclick="connectToGuardian()" disabled>
+                        🔗 Bağlan
+                    </button>
+                </div>
+
+                <div class="status" id="statusBox"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── PHASER ──────────────────────────────────────── -->
+    <div id="game-container"></div>
+
+    <!-- ── HUD ────────────────────────────────────────── -->
+    <div id="hud">
+        <div class="hud-badge" id="hudBadge"></div>
+        <div id="hudMid"></div>
+        <div class="hud-ping" id="hudPing">--ms</div>
+    </div>
+
+    <!-- ── TUZAK SEÇİCİ ──────────────────────────────── -->
+    <div id="trap-bar">
+        <div class="trap-btn active" id="trap-fire" onclick="selectTrap('fire')">
+            <div class="t-icon">🔥</div>
+            <div class="t-name">ATEŞ</div>
+            <div class="t-cost">1⚡</div>
+        </div>
+        <div class="trap-btn" id="trap-ice" onclick="selectTrap('ice')">
+            <div class="t-icon">❄️</div>
+            <div class="t-name">BUZ</div>
+            <div class="t-cost">1⚡</div>
+        </div>
+        <div class="trap-btn" id="trap-wall" onclick="selectTrap('wall')">
+            <div class="t-icon">🧱</div>
+            <div class="t-name">DUVAR</div>
+            <div class="t-cost">2⚡</div>
+        </div>
+        <div class="trap-btn" id="trap-light" onclick="selectTrap('light')">
+            <div class="t-icon">💡</div>
+            <div class="t-name">IŞIK</div>
+            <div class="t-cost">1⚡</div>
+        </div>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+</body>
+
+</html>

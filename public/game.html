@@ -705,6 +705,7 @@
         <div class="bar-bg bar-can"><div class="bar-fill" id="barCan" style="width:100%"></div></div>
         <span class="bar-val" id="hudCan" style="color:#ff8888">100</span>
       </div>`;
+        // Phaser joystick scene içinde yaratılacak — ayrıca DOM joystick yok
         phaserOyun = baslat("hero");
       }
     }
@@ -743,14 +744,15 @@
 
     // ═══════════════════════════════════════════════════
     //  SPRITE TEXTURE ÜRETİCİLERİ
-    //  Phaser Graphics ile çizilir, generateTexture ile
-    //  texture'a dönüştürülür. Harici asset yok.
+    //  scene.add.graphics() — renderer kesinlikle hazırken üret
     // ═══════════════════════════════════════════════════
     function textureUret(scene) {
+      // Yardımcı: yönetilen graphics nesnesi yarat, kullan, yok et
+      function makeG() { return scene.add.graphics(); }
 
       // ── Kahraman (32×36) ──────────────────────────
       if (!scene.textures.exists("kahraman")) {
-        const g = scene.make.graphics({ x: 0, y: 0, add: false });
+        const g = scene.add.graphics();
         // Gölge
         g.fillStyle(0x000000, 0.25); g.fillEllipse(16, 34, 24, 6);
         // Bacaklar
@@ -781,7 +783,7 @@
 
       // ── Düşman — temel (28×28) ───────────────────
       if (!scene.textures.exists("dusman")) {
-        const g = scene.make.graphics({ x: 0, y: 0, add: false });
+        const g = scene.add.graphics();
         // Gölge
         g.fillStyle(0x000000, 0.3); g.fillEllipse(14, 27, 20, 5);
         // Vücut — koyu mor blob
@@ -807,7 +809,7 @@
 
       // ── Tuzak: Ateş (36×36) ──────────────────────
       if (!scene.textures.exists("tuzak_fire")) {
-        const g = scene.make.graphics({ x: 0, y: 0, add: false });
+        const g = scene.add.graphics();
         // Platform
         g.fillStyle(0x3a1a00, 0.9); g.fillRoundedRect(4, 24, 28, 8, 3);
         g.lineStyle(1, 0xff6600, 0.6); g.strokeRoundedRect(4, 24, 28, 8, 3);
@@ -825,7 +827,7 @@
 
       // ── Tuzak: Buz (36×36) ───────────────────────
       if (!scene.textures.exists("tuzak_ice")) {
-        const g = scene.make.graphics({ x: 0, y: 0, add: false });
+        const g = scene.add.graphics();
         // Platform
         g.fillStyle(0x001a3a, 0.9); g.fillRoundedRect(4, 26, 28, 8, 3);
         g.lineStyle(1, 0x44aaff, 0.7); g.strokeRoundedRect(4, 26, 28, 8, 3);
@@ -848,7 +850,7 @@
 
       // ── Tuzak: Duvar (40×36) ─────────────────────
       if (!scene.textures.exists("tuzak_wall")) {
-        const g = scene.make.graphics({ x: 0, y: 0, add: false });
+        const g = scene.add.graphics();
         // Ana taş blok
         g.fillStyle(0x667788); g.fillRect(2, 4, 36, 30);
         // Tuğla çizgileri
@@ -871,7 +873,7 @@
 
       // ── Tuzak: Işık (36×36) ──────────────────────
       if (!scene.textures.exists("tuzak_light")) {
-        const g = scene.make.graphics({ x: 0, y: 0, add: false });
+        const g = scene.add.graphics();
         // Işık huzmesi (zemine yayılan)
         g.fillStyle(0xffee44, 0.15); g.fillTriangle(18, 10, 4, 34, 32, 34);
         g.fillStyle(0xffee44, 0.25); g.fillTriangle(18, 10, 8, 34, 28, 34);
@@ -899,9 +901,9 @@
 
       // ── Terrain tile'ları (40×40 her biri) ───────
       const tileRenkler = [
-        // T_OT — çimen, iki ton yeşil
+        // T_OT — çimen
         () => {
-          const g = scene.make.graphics({ x: 0, y: 0, add: false });
+          const g = scene.add.graphics();
           g.fillStyle(0x1a3a1a); g.fillRect(0, 0, 40, 40);
           // Rastgele ot noktaları (deterministik)
           const noktalar = [[5, 8], [12, 3], [20, 15], [30, 7], [8, 25], [35, 20], [18, 30], [3, 35], [28, 32], [14, 18]];
@@ -913,7 +915,7 @@
         },
         // T_YOL — toprak yol
         () => {
-          const g = scene.make.graphics({ x: 0, y: 0, add: false });
+          const g = scene.add.graphics();
           g.fillStyle(0x5a3a1a); g.fillRect(0, 0, 40, 40);
           // Taş-toprak dokusu
           [[4, 6], [14, 2], [24, 10], [34, 5], [2, 20], [18, 28], [30, 22], [8, 34], [22, 36]].forEach(([x, y]) => {
@@ -924,7 +926,7 @@
         },
         // T_TAS — taş zemin
         () => {
-          const g = scene.make.graphics({ x: 0, y: 0, add: false });
+          const g = scene.add.graphics();
           g.fillStyle(0x505a60); g.fillRect(0, 0, 40, 40);
           g.fillStyle(0x404850, 0.8);
           g.fillRect(0, 0, 19, 19); g.fillRect(21, 21, 19, 19);
@@ -935,20 +937,21 @@
         },
         // T_SU — su
         () => {
-          const g = scene.make.graphics({ x: 0, y: 0, add: false });
+          const g = scene.add.graphics();
           g.fillStyle(0x0a2a4a); g.fillRect(0, 0, 40, 40);
-          // Dalga çizgileri
-          g.lineStyle(1, 0x1a5a8a, 0.7);
-          [8, 16, 24, 32].forEach(y => {
-            g.moveTo(0, y); g.bezierCurveTo(10, y - 3, 20, y + 3, 30, y); g.bezierCurveTo(33, y + 1, 37, y - 1, 40, y);
+          // Dalga çizgileri (lineTo ile — bezierCurveTo Phaser 3'te yok)
+          g.lineStyle(1.5, 0x1a5a8a, 0.8);
+          [8, 18, 28].forEach(y => {
+            g.moveTo(0, y);
+            g.lineTo(8, y - 2); g.lineTo(16, y + 2); g.lineTo(24, y - 2); g.lineTo(32, y + 2); g.lineTo(40, y);
             g.strokePath();
           });
-          g.fillStyle(0x1a6aaa, 0.2); g.fillRect(0, 0, 40, 40);
+          g.fillStyle(0x1a6aaa, 0.18); g.fillRect(0, 0, 40, 40);
           g.generateTexture("tile_su", 40, 40); g.destroy();
         },
         // T_KAYA — kaya engel
         () => {
-          const g = scene.make.graphics({ x: 0, y: 0, add: false });
+          const g = scene.add.graphics();
           g.fillStyle(0x2a2a2a); g.fillRect(0, 0, 40, 40);
           // Kaya şekli
           g.fillStyle(0x4a4a4a); g.fillRoundedRect(4, 6, 32, 28, 8);
@@ -987,9 +990,12 @@
     class KoruyucuScene extends Phaser.Scene {
       constructor() { super({ key: "KoruyucuScene" }); }
 
-      preload() { textureUret(this); }
+      preload() { /* harici asset yok */ }
 
       create() {
+        // Texture'ları create başında üret (renderer hazır olduğunda)
+        textureUret(this);
+
         // Zoom — tüm haritayı sığdır
         const zoom = Math.min(this.scale.width / HARITA_G, this.scale.height / HARITA_Y) * 0.92;
         this.cameras.main.setZoom(zoom);
@@ -1139,9 +1145,12 @@
     class KahramanScene extends Phaser.Scene {
       constructor() { super({ key: "KahramanScene" }); }
 
-      preload() { textureUret(this); }
+      preload() { /* harici asset yok */ }
 
       create() {
+        // Texture'ları create başında üret
+        textureUret(this);
+
         this.physics.world.setBounds(0, 0, HARITA_G, HARITA_Y);
         zeminCiz(this);
 
@@ -1155,10 +1164,14 @@
         this.kahraman = this.physics.add.image(
           durum_oyun.kahraman.x, durum_oyun.kahraman.y, "kahraman"
         ).setCollideWorldBounds(true);
-        this.kahraman.body.setSize(20, 20);  // collision box
+        this.kahraman.body.setSize(20, 20);
 
-        // Yön göstergesi (spot light efekti)
-        this.spotLight = this.add.graphics();
+        // Su / kaya tile'larına statik engel koy (kahraman atandıktan sonra)
+        this._engelEkle();
+
+        // Phaser-native joystick (sol alt köşe, ekrana sabit)
+        this.joyVec = { x: 0, y: 0 };
+        this._joystickOlustur();
 
         // Kamera — kahramanı takip et, yakın zoom
         this.cameras.main.startFollow(this.kahraman, true, 0.08, 0.08);
@@ -1181,13 +1194,78 @@
         console.log("KahramanScene hazır — WASD veya ok tuşları ile hareket et!");
       }
 
+      _joystickOlustur() {
+        const W = this.scale.width, H = this.scale.height;
+        const cx = 90, cy = H - 90; // ekran koordinatı (sol alt)
+        const R = 55, r = 22;       // dış/iç yarıçap
+
+        // Dış halka (base)
+        this.joyBase = this.add.graphics();
+        this.joyBase.fillStyle(0xffffff, 0.08);
+        this.joyBase.fillCircle(cx, cy, R);
+        this.joyBase.lineStyle(2, 0xff8c6a, 0.5);
+        this.joyBase.strokeCircle(cx, cy, R);
+        this.joyBase.setScrollFactor(0).setDepth(200);
+
+        // Thumb (başlangıçta merkez)
+        this.joyThumb = this.add.graphics();
+        this._joyThumbCiz(cx, cy, r);
+        this.joyThumb.setScrollFactor(0).setDepth(201);
+
+        this.joyCx = cx; this.joyCy = cy;
+        this.joyR = R; this.joySmallR = r;
+        this.joyPtrId = null;
+
+        // Phaser pointer events — canvas touch/mouse ikiside çalışır
+        this.input.on("pointerdown", (ptr) => {
+          // Sadece sol alt alanına yapılan dokunma joystick'i aktive eder
+          if (ptr.x < W * 0.45 && ptr.y > H * 0.55) {
+            this.joyPtrId = ptr.id;
+            this._joyGuncelle(ptr.x, ptr.y);
+          }
+        });
+
+        this.input.on("pointermove", (ptr) => {
+          if (ptr.id === this.joyPtrId) this._joyGuncelle(ptr.x, ptr.y);
+        });
+
+        const birak = (ptr) => {
+          if (ptr.id === this.joyPtrId) {
+            this.joyPtrId = null;
+            this.joyVec.x = 0; this.joyVec.y = 0;
+            this._joyThumbCiz(cx, cy, r);
+          }
+        };
+        this.input.on("pointerup", birak);
+        this.input.on("pointerout", birak);
+      }
+
+      _joyThumbCiz(px, py, r) {
+        this.joyThumb.clear();
+        this.joyThumb.fillStyle(0xff8c6a, 0.9);
+        this.joyThumb.fillCircle(px, py, r);
+        this.joyThumb.fillStyle(0xffffff, 0.3);
+        this.joyThumb.fillCircle(px - r * 0.25, py - r * 0.25, r * 0.4);
+      }
+
+      _joyGuncelle(px, py) {
+        const dx = px - this.joyCx, dy = py - this.joyCy;
+        const dist = Math.hypot(dx, dy);
+        const clamp = Math.min(dist, this.joyR);
+        const angle = Math.atan2(dy, dx);
+        const ox = Math.cos(angle) * clamp, oy = Math.sin(angle) * clamp;
+        this.joyVec.x = ox / this.joyR;
+        this.joyVec.y = oy / this.joyR;
+        this._joyThumbCiz(this.joyCx + ox, this.joyCy + oy, this.joySmallR);
+      }
+
       _engelEkle() {
-        // Su ve kaya tile'larını statik fizik body olarak ekle
         this.engelGrubu = this.physics.add.staticGroup();
         HARITA_GRID.forEach((row, r) => {
           row.forEach((tip, c) => {
             if (tip === T_SU || tip === T_KAYA) {
               const rect = this.add.rectangle(c * TILE + TILE / 2, r * TILE + TILE / 2, TILE, TILE);
+              rect.setAlpha(0);  // görünmez, sadece fizik
               this.physics.add.existing(rect, true);
               this.engelGrubu.add(rect);
             }
@@ -1249,10 +1327,13 @@
         if (sol) this.kahraman.setFlipX(true);
         if (sag) this.kahraman.setFlipX(false);
 
-        // Hafif zıplama animasyonu (yürürken)
-        const t = this.time.now;
-        if (this.hareket) {
-          this.kahraman.y += Math.sin(t * 0.015) * 0.3;
+        // Joystick girişi (Phaser pointer — this.joyVec)
+        const ESIK = 0.12;
+        if (Math.abs(this.joyVec.x) > ESIK || Math.abs(this.joyVec.y) > ESIK) {
+          body.setVelocityX(this.joyVec.x * KAHRAMAN_HIZ);
+          body.setVelocityY(this.joyVec.y * KAHRAMAN_HIZ);
+          if (this.joyVec.x < -ESIK) this.kahraman.setFlipX(true);
+          if (this.joyVec.x > ESIK) this.kahraman.setFlipX(false);
         }
 
         // Pozisyon değişince gönder
