@@ -25,7 +25,7 @@
       justify-content: center;
     }
 
-    /* ── Lobby ─────────────────────────────────────── */
+    /* ── Lobby ──────────────────────────────────────── */
     #lobby {
       padding: 20px;
       width: 100%;
@@ -252,7 +252,7 @@
       background: #4a1a1a;
     }
 
-    /* ── Phaser canvas ─────────────────────────────── */
+    /* ── Canvas ─────────────────────────────────────── */
     #game-container {
       display: none;
       width: 100vw;
@@ -263,21 +263,22 @@
       display: block;
     }
 
-    /* ── HUD ─────────────────────────────────────────── */
+    /* ── HUD ────────────────────────────────────────── */
     #hud {
       position: fixed;
       top: 0;
       left: 0;
       right: 0;
       padding: 10px 16px;
-      background: rgba(0, 0, 0, 0.55);
-      backdrop-filter: blur(4px);
+      background: rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(6px);
       display: none;
       align-items: center;
       justify-content: space-between;
       font-size: 14px;
       z-index: 100;
       pointer-events: none;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
     }
 
     #hud.show {
@@ -306,31 +307,67 @@
     .hud-ping {
       color: #6aff8c;
       font-size: 12px;
+      font-family: monospace;
     }
 
-    .hud-energy {
-      color: #ffd76a;
+    /* ── Can / Enerji bar ───────────────────────────── */
+    .bar-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .bar-label {
+      font-size: 11px;
+      color: #aaa;
+      white-space: nowrap;
+    }
+
+    .bar-bg {
+      width: 120px;
+      height: 10px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 5px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 5px;
+      transition: width 0.2s;
+    }
+
+    .bar-can .bar-fill {
+      background: linear-gradient(90deg, #ff4444, #ff8888);
+    }
+
+    .bar-enerji .bar-fill {
+      background: linear-gradient(90deg, #ffaa00, #ffdd44);
+    }
+
+    .bar-val {
+      font-size: 12px;
       font-weight: 700;
+      font-family: monospace;
+      min-width: 28px;
     }
 
-    .hud-health {
-      color: #ff6a6a;
-      font-weight: 700;
-    }
-
-    /* ── Tuzak seçici ────────────────────────────────── */
+    /* ── Tuzak seçici ───────────────────────────────── */
     #trap-bar {
       position: fixed;
       bottom: 16px;
       left: 50%;
       transform: translateX(-50%);
-      background: rgba(0, 0, 0, 0.75);
+      background: rgba(5, 5, 20, 0.85);
       border: 1px solid #2a2a5a;
-      border-radius: 12px;
-      padding: 8px 12px;
+      border-radius: 14px;
+      padding: 10px 14px;
       gap: 8px;
       z-index: 100;
       display: none;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 4px 24px rgba(0, 0, 0, 0.5);
     }
 
     #trap-bar.show {
@@ -338,86 +375,65 @@
     }
 
     .trap-btn {
-      width: 60px;
-      height: 60px;
-      border-radius: 10px;
+      width: 64px;
+      height: 64px;
+      border-radius: 12px;
       border: 2px solid #333;
-      background: #13132a;
+      background: #0d0d22;
       cursor: pointer;
-      font-size: 26px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 2px;
+      gap: 3px;
       transition: all 0.15s;
+      position: relative;
     }
 
-    .trap-btn span {
+    .trap-btn .t-icon {
+      font-size: 26px;
+      line-height: 1;
+    }
+
+    .trap-btn .t-name {
       font-size: 9px;
       color: #888;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+    }
+
+    .trap-btn .t-cost {
+      position: absolute;
+      top: 4px;
+      right: 6px;
+      font-size: 9px;
+      color: #ffaa00;
+      font-weight: 700;
     }
 
     .trap-btn:hover {
       border-color: #6ab0ff;
       background: #1a2a4a;
+      transform: translateY(-2px);
     }
 
     .trap-btn.active {
       border-color: #6ab0ff;
       background: #1a3a6a;
+      box-shadow: 0 0 12px rgba(106, 176, 255, 0.4);
     }
 
-    /* ── Dokunmatik Joystick (sadece hero) ──────────── */
-    #joystick-zone {
-      position: fixed;
-      bottom: 28px;
-      left: 28px;
-      width: 130px;
-      height: 130px;
-      z-index: 200;
-      display: none;
-      /* oyun başlayınca hero ise açılır */
-      touch-action: none;
-      user-select: none;
-    }
-
-    #joystick-base {
-      position: absolute;
-      inset: 0;
-      border-radius: 50%;
-      background: rgba(255, 255, 255, 0.08);
-      border: 2px solid rgba(255, 140, 106, 0.35);
-      backdrop-filter: blur(4px);
-    }
-
-    #joystick-thumb {
-      position: absolute;
-      width: 52px;
-      height: 52px;
-      border-radius: 50%;
-      background: radial-gradient(circle at 35% 35%, #ff8c6a, #c0401a);
-      box-shadow: 0 0 14px rgba(255, 140, 106, 0.6);
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-      transition: box-shadow 0.1s;
-      pointer-events: none;
-    }
-
-    #joystick-thumb.active {
-      box-shadow: 0 0 22px rgba(255, 140, 106, 0.9);
+    .trap-btn:hover .t-name {
+      color: #ccc;
     }
   </style>
 </head>
 
 <body>
 
-  <!-- ── LOBBY ──────────────────────────────────────── -->
+  <!-- ── LOBBY ─────────────────────────────────────── -->
   <div id="lobby">
     <div class="card" id="mainCard">
-
-      <!-- Rol seçim -->
       <div class="role-select show" id="roleSelect">
         <div class="role-badge" style="background:#1a1a3a;color:#aaa;border-color:#333">🌍 DÜNYA KURTARICILARI</div>
         <h1>Rolünü Seç</h1>
@@ -435,13 +451,10 @@
           </div>
         </div>
       </div>
-
-      <!-- Bağlantı ekranı -->
       <div id="gameScreen" style="display:none">
         <div class="role-badge" id="roleBadge"></div>
         <h1 id="screenTitle"></h1>
         <p class="subtitle" id="screenSubtitle"></p>
-
         <div id="guardianPanel" style="display:none">
           <div class="room-box">
             <div class="room-label">📡 ODA KODUN</div>
@@ -449,7 +462,6 @@
           </div>
           <p style="color:#666;font-size:13px">Arkadaşına bu kodu ver, o bağlansın.</p>
         </div>
-
         <div id="heroPanel" style="display:none">
           <input type="text" id="roomInput" placeholder="XXXX" maxlength="4"
             oninput="this.value=this.value.toUpperCase()" />
@@ -457,7 +469,6 @@
             🔗 Bağlan
           </button>
         </div>
-
         <div class="status" id="statusBox"></div>
       </div>
     </div>
@@ -466,25 +477,35 @@
   <!-- ── PHASER ─────────────────────────────────────── -->
   <div id="game-container"></div>
 
-  <!-- ── DOKUNMATIK JOYSTİCK (hero) ───────────────── -->
-  <div id="joystick-zone">
-    <div id="joystick-base"></div>
-    <div id="joystick-thumb"></div>
-  </div>
-
   <!-- ── HUD ───────────────────────────────────────── -->
   <div id="hud">
     <div class="hud-badge" id="hudBadge"></div>
     <div id="hudMid"></div>
-    <div class="hud-ping" id="hudPing">-- ms</div>
+    <div class="hud-ping" id="hudPing">--ms</div>
   </div>
 
-  <!-- ── TUZAK SEÇİCİ (sadece koruyucu) ────────────── -->
+  <!-- ── TUZAK SEÇİCİ ──────────────────────────────── -->
   <div id="trap-bar">
-    <div class="trap-btn active" id="trap-fire" onclick="selectTrap('fire')">🔥<span>Ateş</span></div>
-    <div class="trap-btn" id="trap-ice" onclick="selectTrap('ice')">❄️<span>Buz</span></div>
-    <div class="trap-btn" id="trap-wall" onclick="selectTrap('wall')">🧱<span>Duvar</span></div>
-    <div class="trap-btn" id="trap-light" onclick="selectTrap('light')">💡<span>Işık</span></div>
+    <div class="trap-btn active" id="trap-fire" onclick="selectTrap('fire')">
+      <div class="t-icon">🔥</div>
+      <div class="t-name">ATEŞ</div>
+      <div class="t-cost">1⚡</div>
+    </div>
+    <div class="trap-btn" id="trap-ice" onclick="selectTrap('ice')">
+      <div class="t-icon">❄️</div>
+      <div class="t-name">BUZ</div>
+      <div class="t-cost">1⚡</div>
+    </div>
+    <div class="trap-btn" id="trap-wall" onclick="selectTrap('wall')">
+      <div class="t-icon">🧱</div>
+      <div class="t-name">DUVAR</div>
+      <div class="t-cost">2⚡</div>
+    </div>
+    <div class="trap-btn" id="trap-light" onclick="selectTrap('light')">
+      <div class="t-icon">💡</div>
+      <div class="t-name">IŞIK</div>
+      <div class="t-cost">1⚡</div>
+    </div>
   </div>
 
   <script>
@@ -496,15 +517,53 @@
     const HARITA_G = 1600;
     const HARITA_Y = 1200;
     const TILE = 40;
-    const KAHRAMAN_HIZ = 180;
-    const DUSMAN_HIZ = 55;
+    const KAHRAMAN_HIZ = 190;
+    const DUSMAN_HIZ = 58;
     const DUSMAN_SPAWN_MS = 3500;
+
     const TUZAK_MALIYET = { fire: 1, ice: 1, wall: 2, light: 1 };
-    const TUZAK_EMOJI = { fire: "🔥", ice: "❄️", wall: "🧱", light: "💡" };
-    const TUZAK_HASAR = { fire: 50, ice: 0, wall: 0, light: 40 };
+    const TUZAK_HASAR = { fire: 60, ice: 0, wall: 0, light: 45 };
+    const TUZAK_RENK = { fire: 0xff4400, ice: 0x44aaff, wall: 0x886644, light: 0xffee44 };
+
+    // ── Terrain tile tipleri ─────────────────────────
+    const T_OT = 0;  // çimen
+    const T_YOL = 1;  // toprak yol
+    const T_TAS = 2;  // taş zemin
+    const T_SU = 3;  // su (geçilemez)
+    const T_KAYA = 4;  // kaya (geçilemez)
+
+    // ── Harita grid oluşturucu (40×30) ───────────────
+    function haritaOlustur() {
+      const g = Array.from({ length: 30 }, () => Array(40).fill(T_OT));
+      const doldur = (tip, x1, y1, x2, y2) => {
+        for (let r = y1; r < y2; r++)
+          for (let c = x1; c < x2; c++)
+            if (r >= 0 && r < 30 && c >= 0 && c < 40) g[r][c] = tip;
+      };
+      // Su köşeleri
+      doldur(T_SU, 0, 0, 5, 5); doldur(T_SU, 35, 0, 40, 5);
+      doldur(T_SU, 0, 25, 5, 30); doldur(T_SU, 35, 25, 40, 30);
+      // İç su gölcükleri
+      doldur(T_SU, 10, 10, 13, 13); doldur(T_SU, 27, 17, 30, 20);
+      // Merkez taş meydan
+      doldur(T_TAS, 16, 11, 24, 19);
+      // Yollar (yol üstüne çimin gelmesin → sonradan çizilecek)
+      doldur(T_YOL, 0, 13, 40, 17);   // yatay
+      doldur(T_YOL, 18, 0, 22, 30);   // dikey
+      // Kaya engelleri
+      [[6, 6], [7, 6], [6, 7], [32, 6], [33, 6], [33, 7],
+      [6, 22], [7, 23], [6, 23], [32, 22], [33, 22], [32, 23],
+      [11, 7], [12, 7], [12, 8], [26, 20], [27, 20], [27, 21],
+      [14, 18], [15, 18], [24, 10], [25, 10], [25, 11],
+      [8, 12], [8, 13], [30, 15], [30, 16],
+      ].forEach(([c, r]) => doldur(T_KAYA, c, r, c + 1, r + 1));
+      return g;
+    }
+
+    const HARITA_GRID = haritaOlustur();
 
     // ═══════════════════════════════════════════════════
-    //  GLOBAL STATE
+    //  GLOBAL OYUN STATE
     // ═══════════════════════════════════════════════════
     let rol = null;
     let peer = null;
@@ -525,11 +584,8 @@
     //  LOBBY
     // ═══════════════════════════════════════════════════
     const urlRol = new URLSearchParams(window.location.search).get("role");
-    if (urlRol === "guardian" || urlRol === "hero") {
-      selectRole(urlRol);
-    } else {
-      document.getElementById("roleSelect").classList.add("show");
-    }
+    if (urlRol === "guardian" || urlRol === "hero") selectRole(urlRol);
+    else document.getElementById("roleSelect").classList.add("show");
 
     function selectRole(r) {
       rol = r;
@@ -537,7 +593,6 @@
       document.getElementById("roleSelect").style.display = "none";
       document.getElementById("gameScreen").style.display = "block";
       document.getElementById("mainCard").classList.add(r);
-
       if (r === "guardian") {
         document.getElementById("roleBadge").textContent = "🛡️ KORUYUCU";
         document.getElementById("screenTitle").textContent = "Oda Hazır";
@@ -553,7 +608,6 @@
       }
     }
 
-    // ── PeerJS: Koruyucu ──────────────────────────────
     function lobbyGuardian() {
       const oda = Math.random().toString(36).substring(2, 6).toUpperCase();
       peer = new Peer(oda, { host: PEER_HOST, port: PEER_PORT, path: "/" });
@@ -562,15 +616,13 @@
         gosterDurum("waiting", `⏳ "${id}" odasında bekliyorum…`);
       });
       peer.on("connection", (c) => {
-        conn = c;
-        baglantiKur();
+        conn = c; baglantiKur();
         gosterDurum("success", "✅ Arkadaş bağlandı! Oyun başlıyor…");
         setTimeout(oyunuBaslat, 1200);
       });
       peer.on("error", (e) => gosterDurum("error", `❌ ${e.message}`));
     }
 
-    // ── PeerJS: Kahraman ──────────────────────────────
     function lobbyHero() {
       peer = new Peer({ host: PEER_HOST, port: PEER_PORT, path: "/" });
       peer.on("open", () => {
@@ -586,128 +638,44 @@
       gosterDurum("waiting", `🔗 "${kod}" odasına bağlanıyorum…`);
       document.getElementById("connectBtn").disabled = true;
       conn = peer.connect(kod, { reliable: true });
-      conn.on("open", () => {
-        baglantiKur();
-        gosterDurum("success", "✅ Bağlandım! Oyun başlıyor…");
-        setTimeout(oyunuBaslat, 1200);
-      });
-      conn.on("error", (e) => {
-        gosterDurum("error", `❌ ${e.message}`);
-        document.getElementById("connectBtn").disabled = false;
-      });
+      conn.on("open", () => { baglantiKur(); gosterDurum("success", "✅ Bağlandım! Oyun başlıyor…"); setTimeout(oyunuBaslat, 1200); });
+      conn.on("error", (e) => { gosterDurum("error", `❌ ${e.message}`); document.getElementById("connectBtn").disabled = false; });
     }
 
     // ═══════════════════════════════════════════════════
-    //  P2P — Mesaj işleyici
+    //  P2P
     // ═══════════════════════════════════════════════════
     function baglantiKur() {
-      conn.on("data", (veri) => {
-        if (veri.type === "ping") { conn.send({ type: "pong", id: veri.id }); return; }
-        if (veri.type === "pong") {
-          const ms = Date.now() - pingStart;
-          document.getElementById("hudPing").textContent = `${ms}ms`;
+      conn.on("data", (v) => {
+        if (v.type === "ping") { conn.send({ type: "pong", id: v.id }); return; }
+        if (v.type === "pong") {
+          document.getElementById("hudPing").textContent = `${Date.now() - pingStart}ms`; return;
+        }
+        if (v.type === "state" && rol === "hero") {
+          durum_oyun = v.payload;
+          phaserOyun?.scene.getScene("KahramanScene")?.disSyncAl(v.payload);
+          hudCanGuncelle(v.payload.kahraman.can);
           return;
         }
-        if (veri.type === "state" && rol === "hero") {
-          durum_oyun = veri.payload;
-          phaserOyun?.scene.getScene("KahramanScene")?.disSyncAl(veri.payload);
-          const el = document.getElementById("hudCan");
-          if (el) el.textContent = veri.payload.kahraman.can;
+        if (v.type === "hero_hareket" && rol === "guardian") {
+          durum_oyun.kahraman.x = v.x; durum_oyun.kahraman.y = v.y;
+          phaserOyun?.scene.getScene("KoruyucuScene")?.kahramanGuncelle(v.x, v.y);
           return;
         }
-        if (veri.type === "hero_hareket" && rol === "guardian") {
-          durum_oyun.kahraman.x = veri.x;
-          durum_oyun.kahraman.y = veri.y;
-          phaserOyun?.scene.getScene("KoruyucuScene")?.kahramanGuncelle(veri.x, veri.y);
-          return;
-        }
-        if (veri.type === "tuzak_koy" && rol === "hero") {
-          phaserOyun?.scene.getScene("KahramanScene")?.tuzakEkle(veri.tuzak);
-          return;
+        if (v.type === "tuzak_koy" && rol === "hero") {
+          phaserOyun?.scene.getScene("KahramanScene")?.tuzakEkle(v.tuzak); return;
         }
       });
-
-      conn.on("close", () => {
-        document.getElementById("hudPing").textContent = "❌ Kesildi";
-      });
-
-      // Ping döngüsü
+      conn.on("close", () => document.getElementById("hudPing").textContent = "❌");
       let pid = 0;
-      setInterval(() => {
-        if (conn?.open) { pingStart = Date.now(); conn.send({ type: "ping", id: pid++ }); }
-      }, 2000);
+      setInterval(() => { if (conn?.open) { pingStart = Date.now(); conn.send({ type: "ping", id: pid++ }); } }, 2000);
     }
 
-    function gonder(veri) {
-      if (conn?.open) conn.send(veri);
-    }
+    function gonder(v) { if (conn?.open) conn.send(v); }
 
     // ═══════════════════════════════════════════════════
-    //  LOBBY → OYUN GEÇİŞİ
+    //  LOBBY → OYUN
     // ═══════════════════════════════════════════════════
-    // Joystick vektörü — KahramanScene.update() buradan okur
-    const joystickVec = { x: 0, y: 0 };
-
-    function joystickBaglanti() {
-      const zone = document.getElementById("joystick-zone");
-      const thumb = document.getElementById("joystick-thumb");
-      const R = 65; // base yarıçapı (px)
-
-      let aktif = false;
-      let basTouchId = null;
-
-      zone.addEventListener("touchstart", (e) => {
-        e.preventDefault();
-        const t = e.changedTouches[0];
-        basTouchId = t.identifier;
-        aktif = true;
-        thumb.classList.add("active");
-        dokunHesapla(t.clientX, t.clientY);
-      }, { passive: false });
-
-      zone.addEventListener("touchmove", (e) => {
-        e.preventDefault();
-        for (const t of e.changedTouches) {
-          if (t.identifier === basTouchId) {
-            dokunHesapla(t.clientX, t.clientY);
-            break;
-          }
-        }
-      }, { passive: false });
-
-      const birak = (e) => {
-        for (const t of e.changedTouches) {
-          if (t.identifier === basTouchId) {
-            aktif = false;
-            basTouchId = null;
-            joystickVec.x = 0;
-            joystickVec.y = 0;
-            thumb.style.transform = "translate(-50%, -50%)";
-            thumb.classList.remove("active");
-            break;
-          }
-        }
-      };
-      zone.addEventListener("touchend", birak, { passive: false });
-      zone.addEventListener("touchcancel", birak, { passive: false });
-
-      function dokunHesapla(cx, cy) {
-        const rect = zone.getBoundingClientRect();
-        const mx = cx - rect.left - R;
-        const my = cy - rect.top - R;
-        const dist = Math.hypot(mx, my);
-        const clamp = Math.min(dist, R);
-        const angle = Math.atan2(my, mx);
-        const ox = Math.cos(angle) * clamp;
-        const oy = Math.sin(angle) * clamp;
-
-        joystickVec.x = ox / R;   // -1 … 1
-        joystickVec.y = oy / R;
-
-        thumb.style.transform = `translate(calc(-50% + ${ox}px), calc(-50% + ${oy}px))`;
-      }
-    }
-
     function oyunuBaslat() {
       document.getElementById("lobby").style.display = "none";
       document.getElementById("game-container").style.display = "block";
@@ -718,21 +686,25 @@
         document.getElementById("hudBadge").textContent = "🛡️ KORUYUCU";
         document.getElementById("hudBadge").className = "hud-badge hud-guardian";
         document.getElementById("hudMid").innerHTML = `
-      <span class="hud-energy">⚡ Enerji: <b id="hudEnerji">${durum_oyun.kahraman.enerji}</b></span>
-      &nbsp;&nbsp;
-      <span style="color:#6aff8c">🏆 Puan: <b id="hudPuan">0</b></span>
-    `;
+      <div class="bar-wrap">
+        <span class="bar-label">⚡ ENERJİ</span>
+        <div class="bar-bg bar-enerji"><div class="bar-fill" id="barEnerji" style="width:30%"></div></div>
+        <span class="bar-val" id="hudEnerji">6</span>
+      </div>
+      <div class="bar-wrap" style="margin-left:16px">
+        <span class="bar-label">🏆 PUAN</span>
+        <span class="bar-val" id="hudPuan" style="color:#6aff8c">0</span>
+      </div>`;
         phaserOyun = baslat("guardian");
       } else {
         document.getElementById("hudBadge").textContent = "🏃 KAHRAMAN";
         document.getElementById("hudBadge").className = "hud-badge hud-hero";
         document.getElementById("hudMid").innerHTML = `
-      <span class="hud-health">❤️ Can: <b id="hudCan">${durum_oyun.kahraman.can}</b></span>
-    `;
-        // Joystick'i göster ve bağla
-        const jz = document.getElementById("joystick-zone");
-        jz.style.display = "block";
-        joystickBaglanti();
+      <div class="bar-wrap">
+        <span class="bar-label">❤️ CAN</span>
+        <div class="bar-bg bar-can"><div class="bar-fill" id="barCan" style="width:100%"></div></div>
+        <span class="bar-val" id="hudCan" style="color:#ff8888">100</span>
+      </div>`;
         phaserOyun = baslat("hero");
       }
     }
@@ -750,151 +722,389 @@
     }
 
     // ═══════════════════════════════════════════════════
+    //  HUD YARDIMCILARI
+    // ═══════════════════════════════════════════════════
+    function hudCanGuncelle(can) {
+      const el = document.getElementById("hudCan");
+      const bar = document.getElementById("barCan");
+      if (el) el.textContent = Math.floor(can);
+      if (bar) bar.style.width = can + "%";
+    }
+    function hudEnerjiGuncelle(e) {
+      const el = document.getElementById("hudEnerji");
+      const bar = document.getElementById("barEnerji");
+      if (el) el.textContent = e;
+      if (bar) bar.style.width = Math.min(100, (e / 20) * 100) + "%";
+    }
+    function hudPuanGuncelle(p) {
+      const el = document.getElementById("hudPuan");
+      if (el) el.textContent = p;
+    }
+
+    // ═══════════════════════════════════════════════════
+    //  SPRITE TEXTURE ÜRETİCİLERİ
+    //  Phaser Graphics ile çizilir, generateTexture ile
+    //  texture'a dönüştürülür. Harici asset yok.
+    // ═══════════════════════════════════════════════════
+    function textureUret(scene) {
+
+      // ── Kahraman (32×36) ──────────────────────────
+      if (!scene.textures.exists("kahraman")) {
+        const g = scene.make.graphics({ x: 0, y: 0, add: false });
+        // Gölge
+        g.fillStyle(0x000000, 0.25); g.fillEllipse(16, 34, 24, 6);
+        // Bacaklar
+        g.fillStyle(0x2244aa); g.fillRect(10, 22, 5, 10); g.fillRect(17, 22, 5, 10);
+        // Ayakkabılar
+        g.fillStyle(0x1a1a2e); g.fillRect(9, 30, 6, 4); g.fillRect(17, 30, 7, 4);
+        // Gövde
+        g.fillStyle(0xee6622); g.fillRoundedRect(7, 10, 18, 14, 4);
+        // Zırh çizgisi
+        g.fillStyle(0xcc4400, 0.8); g.fillRect(7, 16, 18, 2);
+        // Kol sol
+        g.fillStyle(0xee6622); g.fillRoundedRect(3, 11, 6, 8, 3);
+        // Kol sağ
+        g.fillStyle(0xee6622); g.fillRoundedRect(23, 11, 6, 8, 3);
+        // Kask
+        g.fillStyle(0xcc4400); g.fillRoundedRect(8, 3, 16, 10, 5);
+        // Yüz
+        g.fillStyle(0xf4c28a); g.fillRoundedRect(10, 6, 12, 8, 3);
+        // Gözler
+        g.fillStyle(0x1a1a2e); g.fillCircle(13, 9, 2); g.fillCircle(19, 9, 2);
+        // Göz parlaması
+        g.fillStyle(0xffffff, 0.8); g.fillCircle(14, 8, 0.8); g.fillCircle(20, 8, 0.8);
+        // Omuz parlaması
+        g.fillStyle(0xffffff, 0.15); g.fillEllipse(16, 12, 12, 5);
+        g.generateTexture("kahraman", 32, 36);
+        g.destroy();
+      }
+
+      // ── Düşman — temel (28×28) ───────────────────
+      if (!scene.textures.exists("dusman")) {
+        const g = scene.make.graphics({ x: 0, y: 0, add: false });
+        // Gölge
+        g.fillStyle(0x000000, 0.3); g.fillEllipse(14, 27, 20, 5);
+        // Vücut — koyu mor blob
+        g.fillStyle(0x4a0a6a); g.fillEllipse(14, 14, 26, 22);
+        // Üst parlaklık
+        g.fillStyle(0x7a1aaa, 0.6); g.fillEllipse(14, 10, 18, 10);
+        // Dişler / alt
+        g.fillStyle(0x2a0a3a);
+        for (let i = 0; i < 4; i++) { g.fillTriangle(4 + i * 6, 22, 8 + i * 6, 22, 6 + i * 6, 27); }
+        // Sol göz (parlayan kırmızı)
+        g.fillStyle(0xff0000); g.fillCircle(9, 11, 4);
+        g.fillStyle(0xff4444); g.fillCircle(9, 11, 2.5);
+        g.fillStyle(0xffaaaa); g.fillCircle(10, 10, 1);
+        // Sağ göz
+        g.fillStyle(0xff0000); g.fillCircle(19, 11, 4);
+        g.fillStyle(0xff4444); g.fillCircle(19, 11, 2.5);
+        g.fillStyle(0xffaaaa); g.fillCircle(20, 10, 1);
+        // Boynuzlar
+        g.fillStyle(0x220022); g.fillTriangle(6, 6, 3, 0, 9, 3); g.fillTriangle(22, 6, 19, 3, 25, 0);
+        g.generateTexture("dusman", 28, 28);
+        g.destroy();
+      }
+
+      // ── Tuzak: Ateş (36×36) ──────────────────────
+      if (!scene.textures.exists("tuzak_fire")) {
+        const g = scene.make.graphics({ x: 0, y: 0, add: false });
+        // Platform
+        g.fillStyle(0x3a1a00, 0.9); g.fillRoundedRect(4, 24, 28, 8, 3);
+        g.lineStyle(1, 0xff6600, 0.6); g.strokeRoundedRect(4, 24, 28, 8, 3);
+        // Ateş katmanları (arkadan öne)
+        g.fillStyle(0xff6600, 0.6); g.fillEllipse(18, 18, 20, 22);
+        g.fillStyle(0xff4400, 0.9); g.fillEllipse(18, 19, 15, 18);
+        g.fillStyle(0xffaa00, 0.9); g.fillEllipse(18, 21, 10, 13);
+        g.fillStyle(0xffee44, 1); g.fillEllipse(18, 24, 6, 8);
+        // Kıvılcımlar
+        g.fillStyle(0xffffff, 0.8);
+        g.fillCircle(12, 10, 1.5); g.fillCircle(25, 8, 1); g.fillCircle(10, 16, 1); g.fillCircle(27, 14, 1.2);
+        g.generateTexture("tuzak_fire", 36, 36);
+        g.destroy();
+      }
+
+      // ── Tuzak: Buz (36×36) ───────────────────────
+      if (!scene.textures.exists("tuzak_ice")) {
+        const g = scene.make.graphics({ x: 0, y: 0, add: false });
+        // Platform
+        g.fillStyle(0x001a3a, 0.9); g.fillRoundedRect(4, 26, 28, 8, 3);
+        g.lineStyle(1, 0x44aaff, 0.7); g.strokeRoundedRect(4, 26, 28, 8, 3);
+        // Ana kristal (diamond)
+        g.fillStyle(0x88ddff, 0.5);
+        g.fillTriangle(18, 2, 30, 18, 18, 22); g.fillTriangle(18, 2, 6, 18, 18, 22);
+        g.fillStyle(0xaaeeff, 0.8);
+        g.fillTriangle(18, 6, 28, 16, 18, 20); g.fillTriangle(18, 6, 8, 16, 18, 20);
+        // İç parlaklık
+        g.fillStyle(0xffffff, 0.9); g.fillTriangle(18, 8, 24, 16, 18, 18); g.fillTriangle(18, 8, 12, 16, 18, 18);
+        // Yıldız çizgileri (kross)
+        g.lineStyle(1.5, 0xffffff, 0.6);
+        g.moveTo(18, 0); g.lineTo(18, 24); g.strokePath();
+        g.moveTo(5, 12); g.lineTo(31, 12); g.strokePath();
+        // Kar tanecikleri
+        g.fillStyle(0xffffff, 0.5); g.fillCircle(10, 5, 1.5); g.fillCircle(26, 5, 1.5);
+        g.generateTexture("tuzak_ice", 36, 36);
+        g.destroy();
+      }
+
+      // ── Tuzak: Duvar (40×36) ─────────────────────
+      if (!scene.textures.exists("tuzak_wall")) {
+        const g = scene.make.graphics({ x: 0, y: 0, add: false });
+        // Ana taş blok
+        g.fillStyle(0x667788); g.fillRect(2, 4, 36, 30);
+        // Tuğla çizgileri
+        g.fillStyle(0x445566);
+        // Yatay çizgiler
+        [4, 14, 24].forEach(y => g.fillRect(2, y, 36, 2));
+        // Dikey çizgiler — satır 1
+        [2, 12, 22, 32].forEach(x => g.fillRect(x, 4, 2, 10));
+        // Dikey çizgiler — satır 2
+        [7, 17, 27, 37].forEach(x => g.fillRect(x, 14, 2, 10));
+        // Dikey çizgiler — satır 3
+        [2, 12, 22, 32].forEach(x => g.fillRect(x, 24, 2, 10));
+        // Üst parlaklık
+        g.fillStyle(0xaabbcc, 0.25); g.fillRect(2, 4, 36, 4);
+        // Kenar gölgesi
+        g.fillStyle(0x000000, 0.2); g.fillRect(2, 30, 36, 4); g.fillRect(36, 4, 2, 30);
+        g.generateTexture("tuzak_wall", 40, 36);
+        g.destroy();
+      }
+
+      // ── Tuzak: Işık (36×36) ──────────────────────
+      if (!scene.textures.exists("tuzak_light")) {
+        const g = scene.make.graphics({ x: 0, y: 0, add: false });
+        // Işık huzmesi (zemine yayılan)
+        g.fillStyle(0xffee44, 0.15); g.fillTriangle(18, 10, 4, 34, 32, 34);
+        g.fillStyle(0xffee44, 0.25); g.fillTriangle(18, 10, 8, 34, 28, 34);
+        // Ampul gövdesi
+        g.fillStyle(0x444400); g.fillRect(14, 28, 8, 6);
+        g.lineStyle(1, 0x888800); g.strokeRect(14, 28, 8, 6);
+        // Vida dişleri
+        g.fillStyle(0x666600); g.fillRect(13, 31, 10, 2);
+        // Cam
+        g.fillStyle(0xffee44, 0.9); g.fillCircle(18, 18, 10);
+        // İç parlaklık
+        g.fillStyle(0xffffff, 0.8); g.fillCircle(15, 14, 4);
+        g.fillStyle(0xffffff, 0.4); g.fillCircle(18, 18, 8);
+        // Işın kolları (4 yön)
+        g.lineStyle(2, 0xffee44, 0.7);
+        g.moveTo(18, 4); g.lineTo(18, 8); g.strokePath();
+        g.moveTo(4, 18); g.lineTo(8, 18); g.strokePath();
+        g.moveTo(28, 18); g.lineTo(32, 18); g.strokePath();
+        g.moveTo(18, 28); g.lineTo(18, 32); g.strokePath();
+        g.moveTo(8, 8); g.lineTo(11, 11); g.strokePath();
+        g.moveTo(28, 8); g.lineTo(25, 11); g.strokePath();
+        g.generateTexture("tuzak_light", 36, 36);
+        g.destroy();
+      }
+
+      // ── Terrain tile'ları (40×40 her biri) ───────
+      const tileRenkler = [
+        // T_OT — çimen, iki ton yeşil
+        () => {
+          const g = scene.make.graphics({ x: 0, y: 0, add: false });
+          g.fillStyle(0x1a3a1a); g.fillRect(0, 0, 40, 40);
+          // Rastgele ot noktaları (deterministik)
+          const noktalar = [[5, 8], [12, 3], [20, 15], [30, 7], [8, 25], [35, 20], [18, 30], [3, 35], [28, 32], [14, 18]];
+          noktalar.forEach(([x, y]) => {
+            g.fillStyle(0x224422, 0.7); g.fillRect(x, y, 3, 5);
+            g.fillStyle(0x2a5a2a, 0.5); g.fillRect(x + 1, y, 1, 4);
+          });
+          g.generateTexture("tile_ot", 40, 40); g.destroy();
+        },
+        // T_YOL — toprak yol
+        () => {
+          const g = scene.make.graphics({ x: 0, y: 0, add: false });
+          g.fillStyle(0x5a3a1a); g.fillRect(0, 0, 40, 40);
+          // Taş-toprak dokusu
+          [[4, 6], [14, 2], [24, 10], [34, 5], [2, 20], [18, 28], [30, 22], [8, 34], [22, 36]].forEach(([x, y]) => {
+            g.fillStyle(0x4a2e12, 0.6); g.fillRoundedRect(x, y, 5, 4, 2);
+          });
+          g.fillStyle(0x6a4a2a, 0.3); g.fillRect(0, 0, 40, 1); g.fillRect(0, 39, 40, 1);
+          g.generateTexture("tile_yol", 40, 40); g.destroy();
+        },
+        // T_TAS — taş zemin
+        () => {
+          const g = scene.make.graphics({ x: 0, y: 0, add: false });
+          g.fillStyle(0x505a60); g.fillRect(0, 0, 40, 40);
+          g.fillStyle(0x404850, 0.8);
+          g.fillRect(0, 0, 19, 19); g.fillRect(21, 21, 19, 19);
+          g.fillStyle(0x606a70, 0.5);
+          g.fillRect(0, 20, 40, 2); g.fillRect(20, 0, 2, 40);
+          g.fillStyle(0xffffff, 0.06); g.fillRect(0, 0, 40, 3);
+          g.generateTexture("tile_tas", 40, 40); g.destroy();
+        },
+        // T_SU — su
+        () => {
+          const g = scene.make.graphics({ x: 0, y: 0, add: false });
+          g.fillStyle(0x0a2a4a); g.fillRect(0, 0, 40, 40);
+          // Dalga çizgileri
+          g.lineStyle(1, 0x1a5a8a, 0.7);
+          [8, 16, 24, 32].forEach(y => {
+            g.moveTo(0, y); g.bezierCurveTo(10, y - 3, 20, y + 3, 30, y); g.bezierCurveTo(33, y + 1, 37, y - 1, 40, y);
+            g.strokePath();
+          });
+          g.fillStyle(0x1a6aaa, 0.2); g.fillRect(0, 0, 40, 40);
+          g.generateTexture("tile_su", 40, 40); g.destroy();
+        },
+        // T_KAYA — kaya engel
+        () => {
+          const g = scene.make.graphics({ x: 0, y: 0, add: false });
+          g.fillStyle(0x2a2a2a); g.fillRect(0, 0, 40, 40);
+          // Kaya şekli
+          g.fillStyle(0x4a4a4a); g.fillRoundedRect(4, 6, 32, 28, 8);
+          g.fillStyle(0x5a5a5a, 0.6); g.fillRoundedRect(4, 6, 32, 14, 8);
+          // Çatlaklar
+          g.lineStyle(1, 0x222222, 0.8);
+          g.moveTo(14, 10); g.lineTo(18, 20); g.lineTo(14, 30); g.strokePath();
+          g.moveTo(24, 8); g.lineTo(22, 18); g.lineTo(28, 28); g.strokePath();
+          // Üst parlaklık
+          g.fillStyle(0xffffff, 0.08); g.fillRoundedRect(8, 8, 20, 8, 4);
+          g.generateTexture("tile_kaya", 40, 40); g.destroy();
+        },
+      ];
+      tileRenkler.forEach(fn => fn());
+    }
+
+    // ═══════════════════════════════════════════════════
+    //  ORTAK ZEMİN ÇİZ FONKSİYONU
+    // ═══════════════════════════════════════════════════
+    function zeminCiz(scene) {
+      const tileTexture = ["tile_ot", "tile_yol", "tile_tas", "tile_su", "tile_kaya"];
+      HARITA_GRID.forEach((row, r) => {
+        row.forEach((tip, c) => {
+          scene.add.image(c * TILE + TILE / 2, r * TILE + TILE / 2, tileTexture[tip]);
+        });
+      });
+      // Sınır çizgisi
+      const border = scene.add.graphics();
+      border.lineStyle(4, 0x44aa44, 0.8);
+      border.strokeRect(2, 2, HARITA_G - 4, HARITA_Y - 4);
+    }
+
+    // ═══════════════════════════════════════════════════
     //  KORUYUCU SCENE
     // ═══════════════════════════════════════════════════
     class KoruyucuScene extends Phaser.Scene {
       constructor() { super({ key: "KoruyucuScene" }); }
 
+      preload() { textureUret(this); }
+
       create() {
         // Zoom — tüm haritayı sığdır
-        const zoom = Math.min(
-          this.scale.width / HARITA_G,
-          this.scale.height / HARITA_Y
-        ) * 0.92;
+        const zoom = Math.min(this.scale.width / HARITA_G, this.scale.height / HARITA_Y) * 0.92;
         this.cameras.main.setZoom(zoom);
         this.cameras.main.centerOn(HARITA_G / 2, HARITA_Y / 2);
 
-        this.zeminCiz();
+        zeminCiz(this);
 
-        // Kahraman nokta göstergesi
-        this.kahramanDaire = this.add.circle(
-          durum_oyun.kahraman.x, durum_oyun.kahraman.y, 10, 0xff8c6a
-        );
-        this.kahramanIcon = this.add.text(
-          durum_oyun.kahraman.x, durum_oyun.kahraman.y - 18,
-          "🏃", { fontSize: "18px" }
-        ).setOrigin(0.5);
+        // Kahraman sprite (koruyucu haritada küçük nokta gibi görür)
+        this.kahramanSprite = this.add.image(
+          durum_oyun.kahraman.x, durum_oyun.kahraman.y, "kahraman"
+        ).setScale(0.8);
 
-        // Gruplar
+        // Kahraman halkası — "sen burdasın" göstergesi
+        this.kahramanHalka = this.add.graphics();
+        this._halkaGuncelle(durum_oyun.kahraman.x, durum_oyun.kahraman.y);
+
         this.tuzaklar = {};
         this.dusmanlar = {};
 
         // Tıklama → tuzak koy
         this.input.on("pointerdown", (ptr) => this.tuzakKoy(ptr.worldX, ptr.worldY));
 
-        // Düşman spawn döngüsü
-        this.time.addEvent({
-          delay: DUSMAN_SPAWN_MS, loop: true,
-          callback: this.dusmanSpawn, callbackScope: this,
-        });
+        // Düşman spawn
+        this.time.addEvent({ delay: DUSMAN_SPAWN_MS, loop: true, callback: this.dusmanSpawn, callbackScope: this });
 
-        // State gönderme döngüsü
+        // State gönder
         this.time.addEvent({
-          delay: 80, loop: true,
-          callback: () => {
+          delay: 80, loop: true, callback: () => {
             durum_oyun.tick++;
             gonder({ type: "state", payload: durum_oyun });
-          },
+          }
         });
 
         console.log("KoruyucuScene hazır — haritaya tıkla, tuzak koy!");
       }
 
-      zeminCiz() {
-        const g = this.add.graphics();
-        g.fillStyle(0x0c1a0c); g.fillRect(0, 0, HARITA_G, HARITA_Y);
-        g.lineStyle(1, 0x182818, 0.6);
-        for (let x = 0; x <= HARITA_G; x += TILE) { g.moveTo(x, 0); g.lineTo(x, HARITA_Y); }
-        for (let y = 0; y <= HARITA_Y; y += TILE) { g.moveTo(0, y); g.lineTo(HARITA_G, y); }
-        g.strokePath();
-        g.lineStyle(3, 0x336633); g.strokeRect(2, 2, HARITA_G - 4, HARITA_Y - 4);
-
-        // Saçılmış ağaçlar
-        [[200, 300], [400, 150], [800, 200], [1200, 400], [600, 700],
-        [1000, 600], [300, 900], [1400, 200], [100, 600], [1300, 900],
-        [700, 400], [1100, 300], [500, 500]].forEach(([x, y]) => {
-          this.add.text(x, y, "🌲", { fontSize: "24px" }).setOrigin(0.5);
-        });
+      _halkaGuncelle(x, y) {
+        this.kahramanHalka.clear();
+        this.kahramanHalka.lineStyle(2, 0xff8c6a, 0.6);
+        this.kahramanHalka.strokeCircle(x, y, 20);
+        this.kahramanHalka.lineStyle(1, 0xff8c6a, 0.2);
+        this.kahramanHalka.strokeCircle(x, y, 28);
       }
 
       kahramanGuncelle(x, y) {
-        this.kahramanDaire?.setPosition(x, y);
-        this.kahramanIcon?.setPosition(x, y - 18);
+        this.kahramanSprite?.setPosition(x, y);
+        this._halkaGuncelle(x, y);
       }
 
       tuzakKoy(wx, wy) {
         const maliyet = TUZAK_MALIYET[seciliTuzak] || 1;
         if (durum_oyun.kahraman.enerji < maliyet) {
-          console.log("Yeterli enerji yok!");
-          return;
+          console.log("Yeterli enerji yok!"); return;
         }
         // Tile'a yapıştır
         const tx = Math.round(wx / TILE) * TILE + TILE / 2;
         const ty = Math.round(wy / TILE) * TILE + TILE / 2;
+        // Su/kaya üzerine koyma
+        const col = Math.floor(tx / TILE); const row = Math.floor(ty / TILE);
+        const tip = HARITA_GRID[row]?.[col];
+        if (tip === T_SU || tip === T_KAYA) { console.log("Bu alana tuzak konamaz!"); return; }
 
         const tuzak = { id: `t_${Date.now()}`, x: tx, y: ty, tip: seciliTuzak, aktif: true };
         durum_oyun.tuzaklar.push(tuzak);
         durum_oyun.kahraman.enerji -= maliyet;
 
-        // Görsel
-        this.add.text(tx, ty, TUZAK_EMOJI[seciliTuzak], { fontSize: "22px" }).setOrigin(0.5);
-        this.tuzaklar[tuzak.id] = tuzak;
-
-        // Kahraman'a bildir
+        this._tuzakSpriteEkle(tuzak);
         gonder({ type: "tuzak_koy", tuzak });
+        hudEnerjiGuncelle(durum_oyun.kahraman.enerji);
+        console.log(`Tuzak koyuldu: ${seciliTuzak} @ (${tx},${ty})`);
+      }
 
-        // HUD güncelle
-        const el = document.getElementById("hudEnerji");
-        if (el) el.textContent = durum_oyun.kahraman.enerji;
-
-        console.log(`Tuzak koyuldu: ${seciliTuzak} @ (${tx}, ${ty})`);
+      _tuzakSpriteEkle(tuzak) {
+        const key = `tuzak_${tuzak.tip}`;
+        const img = this.add.image(tuzak.x, tuzak.y, key);
+        // Zemin üzerine hafif glow efekti (renk tint)
+        const glow = this.add.graphics();
+        glow.fillStyle(TUZAK_RENK[tuzak.tip] || 0xffffff, 0.15);
+        glow.fillCircle(tuzak.x, tuzak.y, 22);
+        this.tuzaklar[tuzak.id] = { img, glow };
       }
 
       dusmanSpawn() {
         const kenar = Phaser.Math.Between(0, 3);
         const sx = kenar === 1 ? HARITA_G : kenar === 3 ? 0 : Phaser.Math.Between(20, HARITA_G - 20);
         const sy = kenar === 0 ? 0 : kenar === 2 ? HARITA_Y : Phaser.Math.Between(20, HARITA_Y - 20);
-
         const d = { id: `d_${Date.now()}`, x: sx, y: sy, can: 100 };
         durum_oyun.dusmanlar.push(d);
-
-        const sprite = this.add.text(sx, sy, "👾", { fontSize: "22px" }).setOrigin(0.5);
-        sprite.setData("id", d.id);
+        const sprite = this.add.image(sx, sy, "dusman").setScale(0.85);
         this.dusmanlar[d.id] = { data: d, sprite };
-
-        console.log(`Düşman spawn oldu @ (${sx}, ${sy})`);
+        console.log(`Düşman spawn oldu @ (${sx},${sy})`);
       }
 
       update() {
-        const kx = durum_oyun.kahraman.x;
-        const ky = durum_oyun.kahraman.y;
+        const kx = durum_oyun.kahraman.x, ky = durum_oyun.kahraman.y;
         const dt = 1 / 60;
-
-        // Düşmanları hareket ettir
         const silinecekler = [];
-        durum_oyun.dusmanlar.forEach((d, i) => {
-          const obj = this.dusmanlar[d.id];
-          if (!obj) return;
 
-          // Kahramana doğru git
-          const dx = kx - d.x;
-          const dy = ky - d.y;
-          const dist = Math.hypot(dx, dy);
-          if (dist > 10) {
+        durum_oyun.dusmanlar.forEach((d, i) => {
+          const obj = this.dusmanlar[d.id]; if (!obj) return;
+          const dx = kx - d.x, dy = ky - d.y, dist = Math.hypot(dx, dy);
+          if (dist > 12) {
             d.x += (dx / dist) * DUSMAN_HIZ * dt;
             d.y += (dy / dist) * DUSMAN_HIZ * dt;
             obj.sprite.setPosition(d.x, d.y);
+            // Harekete göre flip
+            obj.sprite.setFlipX(dx < 0);
           } else {
-            // Kahramana çarptı
+            // Kahramana çarpma hasarı
             durum_oyun.kahraman.can = Math.max(0, durum_oyun.kahraman.can - 0.3);
-            const canEl = document.getElementById("hudCan");
-            if (canEl) canEl.textContent = Math.floor(durum_oyun.kahraman.can);
           }
-
           // Tuzak çarpışması
           durum_oyun.tuzaklar.forEach((t) => {
             if (!t.aktif) return;
-            if (Math.hypot(t.x - d.x, t.y - d.y) < 28) {
+            if (Math.hypot(t.x - d.x, t.y - d.y) < 30) {
               const hasar = TUZAK_HASAR[t.tip] || 0;
               if (hasar > 0) {
                 d.can -= hasar;
@@ -902,24 +1112,23 @@
               }
             }
           });
-
           if (d.can <= 0) silinecekler.push(i);
         });
 
-        // Ölen düşmanları sil (tersten sil, index kaymasın)
-        silinecekler.reverse().forEach((i) => {
-          const d = durum_oyun.dusmanlar[i];
-          if (!d) return;
-          this.dusmanlar[d.id]?.sprite.destroy();
+        // Ölen düşmanlar
+        silinecekler.reverse().forEach(i => {
+          const d = durum_oyun.dusmanlar[i]; if (!d) return;
+          // Ölme efekti — sprite scale animasyonu
+          const obj = this.dusmanlar[d.id];
+          if (obj) {
+            this.tweens.add({ targets: obj.sprite, scaleX: 0, scaleY: 0, alpha: 0, duration: 200, ease: "Power2" });
+          }
           delete this.dusmanlar[d.id];
           durum_oyun.dusmanlar.splice(i, 1);
           durum_oyun.puan += 10;
           durum_oyun.kahraman.enerji = Math.min(durum_oyun.kahraman.enerji + 1, 20);
-
-          const enerjiEl = document.getElementById("hudEnerji");
-          if (enerjiEl) enerjiEl.textContent = durum_oyun.kahraman.enerji;
-          const puanEl = document.getElementById("hudPuan");
-          if (puanEl) puanEl.textContent = durum_oyun.puan;
+          hudEnerjiGuncelle(durum_oyun.kahraman.enerji);
+          hudPuanGuncelle(durum_oyun.puan);
         });
       }
     }
@@ -930,29 +1139,31 @@
     class KahramanScene extends Phaser.Scene {
       constructor() { super({ key: "KahramanScene" }); }
 
+      preload() { textureUret(this); }
+
       create() {
         this.physics.world.setBounds(0, 0, HARITA_G, HARITA_Y);
-        this.zeminCiz();
+        zeminCiz(this);
+
+        // Su / kaya tile'larına statik engel koy
+        this._engelEkle();
 
         this.tuzakSpritelar = {};
         this.dusmanSpritelar = {};
 
-        // Kahraman fizik objesi
-        this.kahraman = this.add.circle(
-          durum_oyun.kahraman.x, durum_oyun.kahraman.y, 14, 0xff8c6a
-        );
-        this.physics.add.existing(this.kahraman);
-        this.kahraman.body.setCollideWorldBounds(true);
+        // Kahraman sprite + fizik
+        this.kahraman = this.physics.add.image(
+          durum_oyun.kahraman.x, durum_oyun.kahraman.y, "kahraman"
+        ).setCollideWorldBounds(true);
+        this.kahraman.body.setSize(20, 20);  // collision box
 
-        this.kahramanEmoji = this.add.text(
-          durum_oyun.kahraman.x, durum_oyun.kahraman.y,
-          "🏃", { fontSize: "28px" }
-        ).setOrigin(0.5);
+        // Yön göstergesi (spot light efekti)
+        this.spotLight = this.add.graphics();
 
-        // Kamera takip
+        // Kamera — kahramanı takip et, yakın zoom
         this.cameras.main.startFollow(this.kahraman, true, 0.08, 0.08);
         this.cameras.main.setBounds(0, 0, HARITA_G, HARITA_Y);
-        this.cameras.main.setZoom(2.0);
+        this.cameras.main.setZoom(2.2);
 
         // Klavye
         this.cursors = this.input.keyboard.createCursorKeys();
@@ -965,87 +1176,90 @@
 
         this.sonX = durum_oyun.kahraman.x;
         this.sonY = durum_oyun.kahraman.y;
+        this.hareket = false;
 
         console.log("KahramanScene hazır — WASD veya ok tuşları ile hareket et!");
       }
 
-      zeminCiz() {
-        const g = this.add.graphics();
-        g.fillStyle(0x0c1a0c); g.fillRect(0, 0, HARITA_G, HARITA_Y);
-        g.lineStyle(1, 0x182818, 0.4);
-        for (let x = 0; x <= HARITA_G; x += TILE) { g.moveTo(x, 0); g.lineTo(x, HARITA_Y); }
-        for (let y = 0; y <= HARITA_Y; y += TILE) { g.moveTo(0, y); g.lineTo(HARITA_G, y); }
-        g.strokePath();
-        g.lineStyle(3, 0x336633); g.strokeRect(2, 2, HARITA_G - 4, HARITA_Y - 4);
-        [[200, 300], [400, 150], [800, 200], [1200, 400], [600, 700],
-        [1000, 600], [300, 900], [1400, 200], [100, 600], [1300, 900],
-        [700, 400], [1100, 300], [500, 500]].forEach(([x, y]) => {
-          this.add.text(x, y, "🌲", { fontSize: "28px" }).setOrigin(0.5);
+      _engelEkle() {
+        // Su ve kaya tile'larını statik fizik body olarak ekle
+        this.engelGrubu = this.physics.add.staticGroup();
+        HARITA_GRID.forEach((row, r) => {
+          row.forEach((tip, c) => {
+            if (tip === T_SU || tip === T_KAYA) {
+              const rect = this.add.rectangle(c * TILE + TILE / 2, r * TILE + TILE / 2, TILE, TILE);
+              this.physics.add.existing(rect, true);
+              this.engelGrubu.add(rect);
+            }
+          });
         });
+        this.physics.add.collider(this.kahraman, this.engelGrubu);
       }
 
       disSyncAl(durum) {
         // Düşman sprite'larını güncelle
-        durum.dusmanlar.forEach((d) => {
+        durum.dusmanlar.forEach(d => {
           if (!this.dusmanSpritelar[d.id]) {
-            this.dusmanSpritelar[d.id] = this.add.text(d.x, d.y, "👾", { fontSize: "22px" }).setOrigin(0.5);
+            this.dusmanSpritelar[d.id] = this.add.image(d.x, d.y, "dusman").setScale(0.85);
           } else {
-            this.dusmanSpritelar[d.id].setPosition(d.x, d.y);
+            const sp = this.dusmanSpritelar[d.id];
+            sp.setFlipX(d.x < this.kahraman.x);
+            sp.setPosition(d.x, d.y);
           }
         });
         const aktif = new Set(durum.dusmanlar.map(d => d.id));
-        Object.keys(this.dusmanSpritelar).forEach((id) => {
+        Object.keys(this.dusmanSpritelar).forEach(id => {
           if (!aktif.has(id)) {
-            this.dusmanSpritelar[id].destroy();
+            this.tweens?.add({ targets: this.dusmanSpritelar[id], alpha: 0, scaleX: 0, scaleY: 0, duration: 150 });
             delete this.dusmanSpritelar[id];
           }
         });
+        hudCanGuncelle(durum.kahraman.can);
       }
 
       tuzakEkle(tuzak) {
         if (this.tuzakSpritelar[tuzak.id]) return;
-        this.tuzakSpritelar[tuzak.id] = this.add.text(
-          tuzak.x, tuzak.y, TUZAK_EMOJI[tuzak.tip], { fontSize: "24px" }
-        ).setOrigin(0.5);
+        const key = `tuzak_${tuzak.tip}`;
+        const img = this.add.image(tuzak.x, tuzak.y, key);
+        // Glow
+        const glow = this.add.graphics();
+        glow.fillStyle(TUZAK_RENK[tuzak.tip] || 0xffffff, 0.12);
+        glow.fillCircle(tuzak.x, tuzak.y, 24);
+        this.tuzakSpritelar[tuzak.id] = { img, glow };
       }
 
       update() {
         const body = this.kahraman.body;
         body.setVelocity(0, 0);
 
-        // Klavye girişi
         const sol = this.cursors.left.isDown || this.wasd.left.isDown;
         const sag = this.cursors.right.isDown || this.wasd.right.isDown;
         const yuk = this.cursors.up.isDown || this.wasd.up.isDown;
         const asag = this.cursors.down.isDown || this.wasd.down.isDown;
 
-        // Joystick girişi (dokunmatik)
-        const jx = joystickVec.x;
-        const jy = joystickVec.y;
-        const ESIK = 0.12; // ölü bölge
+        if (sol) body.setVelocityX(-KAHRAMAN_HIZ);
+        if (sag) body.setVelocityX(KAHRAMAN_HIZ);
+        if (yuk) body.setVelocityY(-KAHRAMAN_HIZ);
+        if (asag) body.setVelocityY(KAHRAMAN_HIZ);
+        if ((sol || sag) && (yuk || asag)) body.velocity.scale(0.707);
 
-        if (Math.abs(jx) > ESIK || Math.abs(jy) > ESIK) {
-          // Joystick: sürekli hız (büyüklük orantılı)
-          body.setVelocityX(jx * KAHRAMAN_HIZ);
-          body.setVelocityY(jy * KAHRAMAN_HIZ);
-        } else {
-          // Klavye (dijital)
-          if (sol) body.setVelocityX(-KAHRAMAN_HIZ);
-          if (sag) body.setVelocityX(KAHRAMAN_HIZ);
-          if (yuk) body.setVelocityY(-KAHRAMAN_HIZ);
-          if (asag) body.setVelocityY(KAHRAMAN_HIZ);
-          if ((sol || sag) && (yuk || asag)) body.velocity.scale(0.707);
+        this.hareket = sol || sag || yuk || asag;
+
+        // Sprite yön
+        if (sol) this.kahraman.setFlipX(true);
+        if (sag) this.kahraman.setFlipX(false);
+
+        // Hafif zıplama animasyonu (yürürken)
+        const t = this.time.now;
+        if (this.hareket) {
+          this.kahraman.y += Math.sin(t * 0.015) * 0.3;
         }
 
-        this.kahramanEmoji.setPosition(this.kahraman.x, this.kahraman.y - 4);
-
         // Pozisyon değişince gönder
-        const nx = this.kahraman.x;
-        const ny = this.kahraman.y;
+        const nx = this.kahraman.x, ny = this.kahraman.y;
         if (Math.abs(nx - this.sonX) + Math.abs(ny - this.sonY) > 4) {
           this.sonX = nx; this.sonY = ny;
-          durum_oyun.kahraman.x = nx;
-          durum_oyun.kahraman.y = ny;
+          durum_oyun.kahraman.x = nx; durum_oyun.kahraman.y = ny;
           gonder({ type: "hero_hareket", x: nx, y: ny });
         }
       }
